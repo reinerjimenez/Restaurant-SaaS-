@@ -1,8 +1,23 @@
-# MESORA — Sistema de gestión para restaurantes
+<div align="center">
+  <img src="docs/mesora_portada.webp" alt="MESORA · Nueva edición" width="960">
+  <h1>MESORA · Sistema de gestión para restaurantes</h1>
+  <p>Gestiona las mesas de tu restaurante, toma pedidos, coordina con cocina y cobra desde el mismo sistema. Tu equipo de atención, cocina y caja trabaja en un solo lugar.</p>
+  <p><code>PHP 8.2+</code> · <code>MariaDB / InnoDB</code> · <code>Apache</code></p>
+  <p>
+    <a href="#operación-diaria">Operación diaria</a> ·
+    <a href="#arquitectura">Arquitectura</a> ·
+    <a href="#instalación-local-con-xampp">Instalación local</a> ·
+    <a href="#operación-y-verificación">Puesta en línea</a>
+  </p>
+</div>
 
-MESORA es una aplicación web para gestionar mesas, pedidos, cocina y caja. Una misma instalación puede atender a varios restaurantes. Cada equipo accede a los datos de su restaurante según su rol.
+---
 
-Esta edición incorpora emisión electrónica por restaurante con NubeFacT y un flujo de impresión térmica para tickets internos desde Android con RawBT.
+## Visión general
+
+Una misma instalación de MESORA puede atender a varios restaurantes. Cada equipo accede a los datos de su restaurante según su rol.
+
+> **Nueva edición.** Incorpora [emisión electrónica por restaurante con NubeFacT](docs/operaciones/nubefact.md) e [impresión térmica de tickets internos desde Android con RawBT](#tickets-y-emisión-electrónica).
 
 ## Operación diaria
 
@@ -11,6 +26,8 @@ Esta edición incorpora emisión electrónica por restaurante con NubeFacT y un 
 3. **Preparar y entregar.** Cocina consulta las comandas, marca los platos listos y puede actualizar la disponibilidad de productos.
 4. **Cobrar.** Atención registra un pago o combina varios métodos. Desde el historial puede consultar el cobro y volver a imprimir su ticket interno. La boleta o factura electrónica se emite desde el flujo fiscal si el restaurante lo tiene habilitado.
 5. **Conciliar el turno.** Registra los gastos con su método de pago. Revisa los movimientos, el desglose por método y los reportes antes de cerrar caja.
+
+### Roles y permisos
 
 | Rol | Acceso habitual |
 | --- | --- |
@@ -40,6 +57,8 @@ flowchart LR
     B -. "Ticket interno en Android" .-> T["RawBT · Impresora térmica"]
 ```
 
+### Estructura del proyecto
+
 | Ruta | Responsabilidad |
 | --- | --- |
 | `index.php` y `auth/` | Acceso y autenticación. |
@@ -65,6 +84,8 @@ flowchart LR
 - **Pruebas.** Los scripts de PHP se ejecutan desde la raíz. Por ejemplo, `php tests/ola_1_cobros.php` verifica la lógica de cobro y `php tests/comprobante_termico.php` verifica el formato del ticket. Las pruebas HTTP y de aislamiento requieren una [instalación de ensayo](tests/integration/README.md).
 - **Seguridad.** Las vistas protegidas comprueban sesión y rol. Las operaciones sensibles incorporan controles de autorización y CSRF. El acceso aplica límites por cuenta e IP. El alcance de las comprobaciones y sus resultados se documentan en el [checklist multitenant](docs/auditoria/06_checklist_go_no_go_multitenant.md).
 
+---
+
 ## Créditos
 
-Proyecto privado desarrollado por [Reiner Jimenez · R.DEV](https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/). Fotografía del acceso de [Noah Barblan](https://www.pexels.com/photo/chef-preparing-plated-meals-in-restaurant-kitchen-38127716/) bajo la [licencia de Pexels](https://www.pexels.com/license/).
+Proyecto privado desarrollado por [Reiner Jimenez · R.DEV](https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/). Fotografía de la portada y del acceso de [Noah Barblan](https://www.pexels.com/photo/chef-preparing-plated-meals-in-restaurant-kitchen-38127716/) bajo la [licencia de Pexels](https://www.pexels.com/license/).
