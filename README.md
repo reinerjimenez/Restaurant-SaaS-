@@ -7,7 +7,7 @@
     <a href="#operación-diaria">Operación diaria</a> ·
     <a href="#arquitectura">Arquitectura</a> ·
     <a href="#instalación-local-con-xampp">Instalación local</a> ·
-    <a href="#operación-y-verificación">Puesta en línea</a>
+    <a href="#operación-y-verificación">Verificación y puesta en línea</a>
   </p>
 </div>
 
@@ -17,15 +17,23 @@
 
 Una misma instalación de MESORA puede atender a varios restaurantes. Cada equipo accede a los datos de su restaurante según su rol.
 
+> [!NOTE]
 > **Nueva edición.** Incorpora [emisión electrónica por restaurante con NubeFacT](docs/operaciones/nubefact.md) e [impresión térmica de tickets internos desde Android con RawBT](#tickets-y-emisión-electrónica).
+
+---
 
 ## Operación diaria
 
-1. **Configurar el restaurante.** El superadministrador crea el restaurante. El administrador configura sus datos, usuarios, mesas, categorías, productos y opciones de la carta.
-2. **Abrir caja y tomar pedidos.** Abre un turno, selecciona una mesa o inicia un pedido para llevar y envía la comanda a cocina.
-3. **Preparar y entregar.** Cocina consulta las comandas, marca los platos listos y puede actualizar la disponibilidad de productos.
-4. **Cobrar.** Atención registra un pago o combina varios métodos. Desde el historial puede consultar el cobro y volver a imprimir su ticket interno. La boleta o factura electrónica se emite desde el flujo fiscal si el restaurante lo tiene habilitado.
-5. **Conciliar el turno.** Registra los gastos con su método de pago. Revisa los movimientos, el desglose por método y los reportes antes de cerrar caja.
+![Flujo de servicio de MESORA: mesas, pedidos, cocina y caja.](docs/readme/flujo_operativo.webp)
+
+**Antes del primer turno.** El superadministrador crea el restaurante. El administrador configura los datos, usuarios, mesas, categorías, productos y opciones de la carta.
+
+| Etapa | Qué hace el equipo |
+| --- | --- |
+| **Mesas** | Abre un turno de caja y selecciona una mesa o inicia un pedido para llevar. |
+| **Pedidos** | Toma el pedido desde la carta y envía la comanda a cocina. |
+| **Cocina** | Consulta las comandas, marca los platos listos y actualiza su disponibilidad cuando corresponde. |
+| **Caja** | Registra el cobro con uno o varios métodos, reimprime el ticket desde el historial y emite la boleta o factura si el restaurante tiene habilitado el flujo fiscal. Registra los gastos por método y revisa los movimientos, el desglose y los reportes antes del cierre. |
 
 ### Roles y permisos
 
@@ -39,23 +47,27 @@ Una misma instalación de MESORA puede atender a varios restaurantes. Cada equip
 
 ### Tickets y emisión electrónica
 
-- **Ticket interno.** Registra el detalle de la venta para uso operativo y lleva una leyenda de documento sin validez tributaria. La vista de caja y la reimpresión permiten imprimir desde el navegador. En Android, **Imprimir en RawBT** envía ESC/POS a la app puente con un perfil para impresoras de 80 mm y 576 puntos. Verifica la compatibilidad con tu Android, la impresora y su configuración.
-- **Boleta o factura electrónica.** Cada restaurante configura su RUC, credenciales y series. Los ambientes de prueba y producción se configuran por separado. La aceptación se comprueba en el estado fiscal. PDF, XML y CDR se consultan desde el detalle según el proveedor y la disponibilidad. El sistema también conserva el flujo directo a SUNAT. [NubeFacT](docs/operaciones/nubefact.md) · [Emisión directa](docs/operaciones/emision_electronica.md) · [Ajustes fiscales](docs/operaciones/ajustes_fiscales.md)
+![Dos rutas desde caja: ticket interno por navegador o RawBT y emisión fiscal por NubeFacT o SUNAT directo.](docs/readme/rutas_comprobantes.webp)
+
+#### Ticket interno
+
+Registra el detalle de la venta para uso operativo y lleva la leyenda **DOCUMENTO INTERNO — SIN VALIDEZ TRIBUTARIA**. Puedes imprimir desde el navegador en caja o desde la reimpresión del historial. En Android, **Imprimir en RawBT** envía ESC/POS a la aplicación puente con un perfil para impresoras de **80 mm y 576 puntos**. Verifica la compatibilidad con tu equipo y su configuración.
+
+#### Boleta o factura electrónica
+
+Cada restaurante configura su RUC, credenciales y series por separado en pruebas y producción. La aceptación se comprueba en el estado fiscal. PDF, XML y CDR se consultan desde el detalle según el proveedor y la disponibilidad.
+
+[Guía de NubeFacT](docs/operaciones/nubefact.md) · [Emisión directa a SUNAT](docs/operaciones/emision_electronica.md) · [Ajustes fiscales](docs/operaciones/ajustes_fiscales.md)
+
+---
 
 ## Arquitectura
 
-Aplicación monolítica en PHP, sin framework, con HTML, CSS y JavaScript. Apache sirve las páginas. Las vistas por rol y los endpoints JSON usan la sesión y los permisos del servidor. PDO accede a MariaDB con InnoDB mediante consultas preparadas. El servidor comprueba el alcance de `restaurante_id` en los accesos a datos de cada restaurante.
+![El navegador se conecta a Apache y PHP. El servidor accede a MariaDB y gestiona la emisión fiscal. En Android, el navegador abre RawBT para imprimir el ticket interno.](docs/readme/arquitectura.webp)
 
-```mermaid
-flowchart LR
-    B["Navegador"] --> P["Apache y PHP"]
-    P --> V["Vistas por rol y endpoints JSON"]
-    V --> R["Sesión, roles y contexto del restaurante"]
-    R --> D[("PDO · MariaDB / InnoDB")]
-    R --> F["Emisión electrónica"]
-    F --> N["NubeFacT o SUNAT directo"]
-    B -. "Ticket interno en Android" .-> T["RawBT · Impresora térmica"]
-```
+- **Presentación.** Apache sirve las vistas HTML, CSS y JavaScript. Las vistas por rol y los endpoints JSON consultan la sesión y los permisos en el servidor.
+- **Datos.** La aplicación monolítica en PHP puro usa consultas preparadas PDO con MariaDB e InnoDB. El servidor comprueba el alcance de `restaurante_id` en los accesos a datos de cada restaurante.
+- **Integraciones.** PHP gestiona la emisión con NubeFacT o SUNAT directo. En Android, el navegador abre RawBT para enviar el ticket interno a la impresora.
 
 ### Estructura del proyecto
 
@@ -68,24 +80,49 @@ flowchart LR
 | `assets/` | Estilos, scripts y elementos visuales. |
 | `Database/`, `docs/` y `tests/` | Instalación y migraciones, guías de operación y pruebas. |
 
+---
+
 ## Instalación local con XAMPP
 
-**Requisitos.** Apache, MariaDB con InnoDB y PHP 8.2 o superior compatible con `composer.lock`. La aplicación utiliza PDO MySQL, mbstring y las extensiones de Composer, entre ellas DOM e iconv. Verifica el PHP que carga Apache y las extensiones requeridas por los módulos que vayas a habilitar. Composer permite recuperar las dependencias a partir del archivo de bloqueo.
+| Componente | Requisito |
+| --- | --- |
+| Servidor web | Apache desde XAMPP |
+| Base de datos | MariaDB con InnoDB y `utf8mb4` |
+| PHP | 8.2 o superior compatible con [`composer.lock`](composer.lock) |
+| Extensiones | PDO MySQL, mbstring y las requeridas por las dependencias, entre ellas DOM e iconv |
 
-1. Coloca el proyecto en `C:\xampp\htdocs\MESORA` y arranca Apache y MariaDB desde XAMPP.
-2. Copia [`.env.example`](.env.example) como `.env`. Completa `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASS` con los datos del entorno. Usa `utf8mb4` y conserva `.env` fuera del repositorio. En la ruta local estándar, MESORA detecta `/MESORA` cuando `BASE_URL` está vacío. Para otro dominio, revisa también `PUBLIC_URL`, que se usa en las vistas previas al compartir enlaces.
-3. En phpMyAdmin, selecciona una base MariaDB **nueva y vacía** que coincida con `DB_NAME` e importa [`008_mesora_instalacion_oficial.sql`](Database/008_mesora_instalacion_oficial.sql). Para una instalación existente, revisa primero el esquema y las [migraciones aplicables](Database/README.md).
-4. Si la copia carece de `vendor/autoload.php`, provisiona las dependencias desde `composer.lock` con `composer install`.
-5. Abre `http://localhost/MESORA/`. Usa el acceso inicial indicado en la [guía SQL](Database/README.md), cambia la contraseña tras entrar y crea el primer restaurante.
+Verifica la versión de PHP que carga Apache y las extensiones requeridas por los módulos que vayas a habilitar.
+
+1. **Arranca el entorno.** Coloca el proyecto en `C:\xampp\htdocs\MESORA` y arranca Apache y MariaDB desde XAMPP.
+2. **Configura la conexión.** Copia [`.env.example`](.env.example) como `.env`. Completa `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASS`. Conserva `.env` fuera del repositorio. En la ruta local estándar, MESORA detecta `/MESORA` cuando `BASE_URL` está vacío. Para otro dominio, revisa también `PUBLIC_URL`, que se usa en las vistas previas al compartir enlaces.
+3. **Importa el esquema inicial.** En phpMyAdmin, selecciona una base MariaDB **nueva y vacía** que coincida con `DB_NAME` e importa [`008_mesora_instalacion_oficial.sql`](Database/008_mesora_instalacion_oficial.sql).
+4. **Comprueba las dependencias.** Si la copia carece de `vendor/autoload.php`, ejecuta `composer install` para recuperarlas desde `composer.lock`.
+5. **Entra al sistema.** Abre `http://localhost/MESORA/`. Usa el acceso inicial indicado en la [guía SQL](Database/README.md), cambia la contraseña tras entrar y crea el primer restaurante.
+
+> [!IMPORTANT]
+> Para una instalación existente, revisa primero el esquema y las [migraciones aplicables](Database/README.md). Verifica que el [respaldo se pueda restaurar](docs/operaciones/backup_restore.md) antes de migrar.
+
+---
 
 ## Operación y verificación
 
-- **Puesta en línea.** Revisa el [paquete de publicación](docs/operaciones/paquete_produccion_mesora.md) y sus comprobaciones de servidor. Configura secretos, credenciales y claves por entorno. Antes de migrar una base existente, prepara y verifica un [respaldo restaurable](docs/operaciones/backup_restore.md).
-- **Pruebas.** Los scripts de PHP se ejecutan desde la raíz. Por ejemplo, `php tests/ola_1_cobros.php` verifica la lógica de cobro y `php tests/comprobante_termico.php` verifica el formato del ticket. Las pruebas HTTP y de aislamiento requieren una [instalación de ensayo](tests/integration/README.md).
-- **Seguridad.** Las vistas protegidas comprueban sesión y rol. Las operaciones sensibles incorporan controles de autorización y CSRF. El acceso aplica límites por cuenta e IP. El alcance de las comprobaciones y sus resultados se documentan en el [checklist multitenant](docs/auditoria/06_checklist_go_no_go_multitenant.md).
+| Tarea | Guía |
+| --- | --- |
+| Preparar el servidor y configurar secretos, credenciales y claves por entorno | [Paquete de publicación](docs/operaciones/paquete_produccion_mesora.md) |
+| Ejecutar pruebas HTTP y de aislamiento | [Instalación de ensayo](tests/integration/README.md) |
+| Revisar sesión, roles, CSRF, límites de acceso por cuenta e IP y separación de datos | [Checklist multitenant](docs/auditoria/06_checklist_go_no_go_multitenant.md) |
+
+**Pruebas locales de cobro y formato del ticket.** Ejecuta desde la raíz del proyecto.
+
+```powershell
+php tests/ola_1_cobros.php
+php tests/comprobante_termico.php
+```
 
 ---
 
 ## Créditos
 
 Proyecto privado desarrollado por [Reiner Jimenez · R.DEV](https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/). Fotografía de la portada y del acceso de [Noah Barblan](https://www.pexels.com/photo/chef-preparing-plated-meals-in-restaurant-kitchen-38127716/) bajo la [licencia de Pexels](https://www.pexels.com/license/).
+
+Tipografía de los títulos gráficos: [Oxanium, de Severin Meyer](https://github.com/sevmeyer/oxanium).
