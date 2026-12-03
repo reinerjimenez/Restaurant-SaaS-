@@ -85,7 +85,8 @@ require_once '../../includes/header.php';
         <label class="form-label" for="tipo">Tipo</label><select class="form-control" id="tipo" name="tipo"><option value="boleta">Boleta</option><option value="factura">Factura</option></select>
         <label class="form-label" for="tipo_documento">Documento del cliente</label><select class="form-control" id="tipo_documento" name="tipo_documento"><option value="dni">DNI</option><option value="ruc">RUC</option></select>
         <?php foreach (['numero_documento'=>['Número de documento',11], 'nombre'=>['Nombre o razón social del cliente',200], 'direccion'=>['Dirección del cliente (obligatoria para factura)',300]] as $campo=>[$etiqueta,$largo]): ?>
-        <label class="form-label" for="<?= $campo ?>"><?= $etiqueta ?></label><input class="form-control" id="<?= $campo ?>" name="<?= $campo ?>" maxlength="<?= $largo ?>" <?= $campo !== 'direccion' ? 'required' : '' ?>>
+        <label class="form-label" for="cli_<?= $campo ?>"><?= $etiqueta ?></label><input class="form-control" id="cli_<?= $campo ?>" name="<?= $campo ?>" maxlength="<?= $largo ?>" <?= $campo !== 'direccion' ? 'required' : '' ?> <?= $campo === 'numero_documento' ? 'inputmode="numeric" autocomplete="off"' : '' ?>>
+        <?php if ($campo === 'numero_documento'): ?><p id="cli_doc_status" role="status" aria-live="polite" style="min-height:1.4em;margin:4px 0 8px"></p><?php endif; ?>
         <?php endforeach; ?>
         <label class="form-label"><input type="checkbox" name="reemision" value="1"> Flujo directo: reemitir tras rechazo confirmado (nuevo número fiscal)</label>
         <button type="submit" class="btn btn-primary" style="min-height:44px">Preparar comprobante</button>
@@ -100,6 +101,81 @@ require_once '../../includes/header.php';
     <?php endif; ?>
 </div>
 <script>
+// ── Autoconsulta de DNI/RUC (misma API del servidor que usa Cobrar; el token nunca llega al navegador) ──
+(function () {
+    const selTipoDoc = document.getElementById('tipo_documento');
+    const selTipoComp = document.getElementById('tipo');
+    const inpNumero = document.getElementById('cli_numero_documento');
+    const inpNombre = document.getElementById('cli_nombre');
+    const inpDireccion = document.getElementById('cli_direccion');
+    const estado = document.getElementById('cli_doc_status');
+    if (!selTipoDoc || !inpNumero || !inpNombre || !inpDireccion || !estado) return;
+
+    let temporizador = null;
+    let consultaActual = 0;
+
+    function mostrar(texto, color) {
+        estado.textContent = texto;
+        estado.style.color = color || '';
+    }
+    function largoEsperado() { return selTipoDoc.value === 'ruc' ? 11 : 8; }
+
+    // Una factura exige RUC: se sincroniza el selector para evitar combinaciones inválidas.
+    selTipoComp.addEventListener('change', () => {
+        if (selTipoComp.value === 'factura' && selTipoDoc.value !== 'ruc') {
+            selTipoDoc.value = 'ruc';
+            alAlterarNumero();
+        }
+    });
+
+    async function consultar() {
+        const tipo = selTipoDoc.value === 'ruc' ? 'ruc' : 'dni';
+        const numero = inpNumero.value.replace(/\D/g, '');
+        if (numero.length !== largoEsperado()) return;
+        const turno = ++consultaActual;
+        mostrar('Consultando…');
+        try {
+            const res = await fetch(`${window.BASE_URL}/api/consultar_documento.php?tipo=${tipo}&numero=${numero}`, {
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            });
+            const json = await res.json();
+            if (turno !== consultaActual) return; // llegó una respuesta vieja: se descarta
+            if (json.success && json.data) {
+                inpNombre.value = json.data.nombre || '';
+                if (tipo === 'ruc') {
+                    const partes = [json.data.direccion, json.data.distrito, json.data.provincia, json.data.departamento]
+                        .map(v => String(v || '').trim()).filter(Boolean);
+                    inpDireccion.value = partes.join(' - ').slice(0, 300);
+                    mostrar(inpDireccion.value
+                        ? 'Datos encontrados. Verifícalos antes de continuar.'
+                        : 'Se encontró el nombre, pero no la dirección. Complétala antes de continuar.',
+                        inpDireccion.value ? 'var(--success)' : 'var(--warning)');
+                } else {
+                    mostrar('Datos encontrados. Verifícalos antes de continuar.', 'var(--success)');
+                }
+            } else {
+                mostrar((json.message || 'No encontrado.') + ' Ingresa los datos manualmente.', 'var(--warning)');
+            }
+        } catch (e) {
+            if (turno !== consultaActual) return;
+            mostrar('Sin conexión con la consulta. Ingresa los datos manualmente.', 'var(--danger)');
+        }
+    }
+
+    function alAlterarNumero() {
+        clearTimeout(temporizador);
+        consultaActual++; // invalida cualquier consulta en curso
+        const solo = inpNumero.value.replace(/\D/g, '');
+        if (solo !== inpNumero.value) inpNumero.value = solo;
+        mostrar('');
+        if (solo.length === largoEsperado()) temporizador = setTimeout(consultar, 300);
+    }
+
+    inpNumero.addEventListener('input', alAlterarNumero);
+    selTipoDoc.addEventListener('change', () => { inpNumero.maxLength = largoEsperado(); alAlterarNumero(); });
+    inpNumero.maxLength = largoEsperado();
+})();
+
 document.querySelectorAll('form:not([action])').forEach(form => form.addEventListener('submit', () => {
     form.querySelectorAll('button[type="submit"]').forEach(button => { button.disabled = true; button.textContent = 'Guardando…'; });
 }));

@@ -1,0 +1,284 @@
+.acceso {
+    --acceso-azul: #17192d;
+    --acceso-tinta: #202238;
+    --acceso-secundario: #56596b;
+    --acceso-fondo: #f8f8fc;
+    --acceso-ambar: #ffd39d;
+    --acceso-foco: #5146a5;
+    margin: 0;
+    background: var(--acceso-fondo);
+    color: var(--acceso-tinta);
+    font: 400 1rem / 1.55 Inter, system-ui, sans-serif;
+}
+
+.acceso *,
+.acceso *::before,
+.acceso *::after { box-sizing: border-box; }
+
+.acceso :focus-visible {
+    outline: 3px solid var(--acceso-foco);
+    outline-offset: 3px;
+}
+
+.acceso-layout {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+.acceso-marca {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .75rem 1.25rem;
+    background-color: var(--acceso-azul);
+    color: #fff;
+}
+
+.acceso-logo {
+    display: block;
+    width: 5.25rem;
+    height: auto;
+    flex: none;
+}
+
+.acceso-edicion { min-width: 0; }
+
+.acceso-etiqueta {
+    margin: 0 0 .15rem;
+    color: var(--acceso-ambar);
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.acceso-titular { display: none; }
+
+.acceso-novedades {
+    margin: 0;
+    color: #f2edf4;
+    font-size: .8125rem;
+}
+
+.acceso-panel {
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    padding: clamp(2.25rem, 8vw, 4rem) clamp(1.25rem, 5vw, 3rem) 2rem;
+}
+
+.acceso-caja { width: min(100%, 25rem); }
+
+.acceso-caja h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.05em;
+}
+
+.acceso-intro {
+    margin: .75rem 0 1.85rem;
+    color: var(--acceso-secundario);
+}
+
+.acceso-formulario,
+.acceso-campo {
+    display: grid;
+    gap: .45rem;
+}
+
+.acceso-formulario { gap: 1.05rem; }
+
+.acceso-campo label {
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.acceso-campo input {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    border: 1px solid #85899c;
+    border-radius: .625rem;
+    padding: .75rem .875rem;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.acceso-clave { position: relative; }
+.acceso-clave input { padding-inline-end: 6rem; }
+
+.acceso-clave button {
+    position: absolute;
+    inset: 4px 4px auto auto;
+    min-width: 5rem;
+    min-height: 44px;
+    padding: 0 .5rem;
+    border: 0;
+    border-radius: .375rem;
+    background: #fff;
+    color: #413878;
+    font: 650 .875rem Inter, system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.acceso-clave button:focus-visible { outline-offset: -2px; }
+
+.acceso-enviar {
+    min-height: 52px;
+    margin-top: .45rem;
+    padding: .75rem 1rem;
+    border: 0;
+    border-radius: .625rem;
+    background: var(--acceso-azul);
+    color: #fff;
+    font: 700 1rem Inter, system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.acceso-clave button:active { background: #edebf8; }
+.acceso-enviar:active:not(:disabled) { background: #2d3051; }
+.acceso-enviar:disabled { background: #494d68; cursor: wait; }
+
+@media (hover: hover) and (pointer: fine) {
+    .acceso-clave button:hover { background: #edebf8; }
+    .acceso-enviar:hover:not(:disabled) { background: #2d3051; }
+}
+
+.acceso-error {
+    margin: 0 0 1rem;
+    padding: .75rem .875rem;
+    border: 1px solid #e9b6b4;
+    border-inline-start: 3px solid #a32532;
+    border-radius: .5rem;
+    background: #fff1f0;
+    color: #81202c;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+.acceso-pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .4rem .8rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dbdcea;
+    color: var(--acceso-secundario);
+    font-size: .75rem;
+}
+
+.acceso-pie p { margin: 0; }
+.acceso-pie a { color: var(--acceso-tinta); text-underline-offset: .19em; }
+
+.acceso-solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+    .acceso-layout {
+        align-content: start;
+        gap: 1.35rem;
+        padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+            max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+        background-color: var(--acceso-azul);
+        background-image: linear-gradient(180deg, #13152675, #131526b8 15rem, #13152638 29rem, #13152658), url("../login-servicio.webp");
+        background-position: center, center 48%;
+        background-size: cover;
+        background-repeat: no-repeat;
+    }
+
+    .acceso-marca,
+    .acceso-panel {
+        width: min(100%, 28rem);
+        justify-self: center;
+    }
+
+    .acceso-marca {
+        display: grid;
+        gap: .65rem;
+        padding: 0 .5rem;
+        background: transparent;
+    }
+
+    .acceso-logo { width: 5.75rem; margin-inline-start: -.65rem; }
+    .acceso-etiqueta { margin-bottom: .35rem; }
+
+    .acceso-novedades {
+        max-width: 39ch;
+        font-size: .9375rem;
+        line-height: 1.55;
+    }
+
+    .acceso-panel {
+        --acceso-secundario: #414457;
+        display: block;
+        padding: clamp(1.25rem, 5vw, 2rem);
+        border: 1px solid #ffffff9c;
+        border-radius: 1.25rem;
+        background: rgb(248 248 252 / 78%);
+        box-shadow: 0 14px 36px #0e102664;
+    }
+
+    .acceso-caja { width: 100%; }
+    .acceso-intro { margin: .55rem 0 1.25rem; }
+    .acceso-formulario { gap: .85rem; }
+    .acceso-pie { margin-top: 1.4rem; padding-top: .85rem; }
+}
+
+@media (min-width: 900px) {
+    .acceso-layout {
+        grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+        padding: 1rem;
+        background: #eae9f2;
+    }
+
+    .acceso-marca {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        border-radius: 1rem;
+        padding: clamp(2rem, 4vw, 4rem);
+        background-image: linear-gradient(180deg, #17192df2 0%, #17192d0d 34%, #17192d36 46%, #17192df5 76%, #17192d 100%), url("../login-servicio-escritorio.webp");
+        background-position: center;
+        background-size: cover;
+    }
+
+    .acceso-logo { width: 9.5rem; }
+    .acceso-panel { align-items: center; }
+
+    .acceso-caja {
+        width: min(100%, 30rem);
+        padding: clamp(1.5rem, 3vw, 2.5rem);
+        border: 1px solid #fff;
+        border-radius: 1.25rem;
+        background: #faf9fd;
+        box-shadow: 0 1px 3px #211c3912, 0 16px 40px -16px #211c3933;
+    }
+
+    .acceso-edicion { max-width: 33rem; }
+    .acceso-etiqueta { margin-bottom: 1rem; font-size: .875rem; }
+
+    .acceso-titular {
+        display: block;
+        max-width: 15ch;
+        margin: 0 0 1rem;
+        font-size: clamp(2.25rem, 4.45vw, 4.35rem);
+        font-weight: 800;
+        line-height: 1.04;
+        letter-spacing: -.06em;
+        text-wrap: balance;
+    }
+
+    .acceso-novedades {
+        max-width: 49ch;
+        font-size: 1rem;
+    }
+}

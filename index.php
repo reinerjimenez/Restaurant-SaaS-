@@ -21,12 +21,15 @@ if (isset($_SESSION['usuario_id'])) {
 
 $error = $_SESSION['login_error'] ?? '';
 unset($_SESSION['login_error']);
+$csrfToken = getCsrfToken();
+$identificador = $_POST['email'] ?? '';
+$identificador = is_string($identificador) ? $identificador : '';
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="MESORA — Sistema SaaS de gestión para restaurantes. Ingresa a tu cuenta.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="MESORA">
@@ -41,118 +44,62 @@ unset($_SESSION['login_error']);
     <meta property="og:image:alt" content="MESORA, gestión inteligente para restaurantes">
     <meta name="twitter:card" content="summary_large_image">
     <title>Iniciar sesión | MESORA</title>
+    <meta name="theme-color" content="#17192d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/main.css?v=<?= time() ?>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/login.css">
+    <script defer src="<?= BASE_URL ?>/assets/js/login.js"></script>
 </head>
-<body>
-
-<div class="split-layout">
-    <!-- Mitad Izquierda: Branding & Mensaje -->
-    <div class="split-left">
-        <div class="split-left-content">
-            <img src="<?= BASE_URL ?>/assets/mesora.webp" alt="MESORA" class="split-logo">
-            <h1 class="split-headline">Gestión Inteligente y Moderna para tu Restaurante</h1>
-            <p class="split-description">Optimiza tus operaciones, centraliza tus pedidos y acelera tus cobros en una plataforma diseñada para equipos de alto rendimiento.</p>
+<body class="acceso">
+<main class="acceso-layout">
+    <section class="acceso-marca" aria-label="MESORA">
+        <img src="<?= BASE_URL ?>/assets/mesora.webp" alt="MESORA" class="acceso-logo" width="1536" height="1024">
+        <div class="acceso-edicion">
+            <p class="acceso-etiqueta">Nueva edición</p>
+            <p class="acceso-titular">Gestiona tu restaurante desde MESORA</p>
+            <p class="acceso-novedades">Gestiona las mesas de tu restaurante, toma pedidos, coordina con cocina y cobra desde el mismo sistema. Tu equipo de atención, cocina y caja trabaja en un solo lugar.</p>
         </div>
-    </div>
+    </section>
 
-    <!-- Mitad Derecha: Formulario de Login -->
-    <div class="split-right">
-        <div class="login-box-new">
-            
-            <h2 class="login-title">Bienvenido de vuelta</h2>
-            <p class="login-subtitle">Ingresa tus credenciales para continuar</p>
+    <section class="acceso-panel" aria-labelledby="acceso-titulo">
+        <div class="acceso-caja">
+            <h1 id="acceso-titulo">Inicia sesión</h1>
+            <p class="acceso-intro">Accede al panel de tu restaurante.</p>
 
-            <!-- Alerta de error -->
             <?php if ($error): ?>
-            <div class="alert-error">
-                <i class="fa-solid fa-circle-xmark"></i>
-                <?= htmlspecialchars($error) ?>
-            </div>
+            <p class="acceso-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
             <?php endif; ?>
 
-            <!-- Formulario -->
-            <form action="<?= BASE_URL ?>/auth/login.php" method="POST" id="form-login">
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+            <form action="<?= BASE_URL ?>/auth/login.php" method="POST" id="form-login" class="acceso-formulario">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
-                <div class="form-group">
-                    <label class="form-label" for="email">
-                        <i class="fa-solid fa-user" style="margin-right:4px;color:var(--text-muted);font-size:.75rem;"></i>
-                        Usuario
-                    </label>
-                    <div class="input-icon-wrap">
-                        <span class="input-icon-left"><i class="fa-solid fa-at"></i></span>
-                        <input
-                            type="text"
-                            id="email"
-                            name="email"
-                            class="form-control"
-                            placeholder="Tu usuario o correo"
-                            required
-                            autocomplete="username"
-                            value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
-                        >
+                <div class="acceso-campo">
+                    <label for="email">Usuario o correo</label>
+                    <input type="text" id="email" name="email" value="<?= htmlspecialchars($identificador, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                           autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required>
+                </div>
+
+                <div class="acceso-campo">
+                    <label for="password">Contraseña</label>
+                    <div class="acceso-clave">
+                        <input type="password" id="password" name="password" autocomplete="current-password" required>
+                        <button type="button" id="toggle-pass" aria-controls="password" aria-label="Mostrar contraseña" hidden>Mostrar</button>
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label" for="password">
-                        <i class="fa-solid fa-lock" style="margin-right:4px;color:var(--text-muted);font-size:.75rem;"></i>
-                        Contraseña
-                    </label>
-                    <div class="input-icon-wrap">
-                        <span class="input-icon-left"><i class="fa-solid fa-lock"></i></span>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            class="form-control"
-                            placeholder="••••••••"
-                            required
-                            autocomplete="current-password"
-                            style="padding-right:44px;"
-                        >
-                        <button type="button" class="input-icon-right" id="toggle-pass"
-                                title="Mostrar/ocultar contraseña" aria-label="Mostrar contraseña">
-                            <i class="fa-solid fa-eye" id="toggle-pass-icon"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-primario btn-full btn-lg mt-16" id="btn-login"
-                        style="font-size:1rem; margin-top:24px;">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    Ingresar al sistema
+                <button type="submit" class="acceso-enviar" id="btn-login">
+                    <span id="login-etiqueta">Ingresar</span>
                 </button>
+                <span class="acceso-solo-lector" id="login-estado" role="status"></span>
             </form>
 
-            <div class="login-footer">
-                <p>Sistema desarrollado por <a href="https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/" target="_blank" rel="noopener noreferrer" className="text-white hover:underline"><strong>Reiner Jimenez</strong></a> · R.DEV</p>
-                <p style="margin-top:4px;">© <?= date('Y') ?> · Todos los derechos reservados</p>
-            </div>
+            <footer class="acceso-pie">
+                <p>Desarrollado por <a href="https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/" target="_blank" rel="noopener noreferrer">Reiner Jimenez</a> · R.DEV</p>
+                <p>© <?= date('Y') ?> MESORA</p>
+            </footer>
         </div>
-    </div>
-</div>
-
-<script>
-// Toggle visibilidad contraseña
-document.getElementById('toggle-pass').addEventListener('click', function() {
-    const inp  = document.getElementById('password');
-    const icon = document.getElementById('toggle-pass-icon');
-    const show = inp.type === 'password';
-    inp.type   = show ? 'text' : 'password';
-    icon.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
-});
-
-// Prevenir doble submit
-document.getElementById('form-login').addEventListener('submit', function() {
-    const btn = document.getElementById('btn-login');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
-});
-</script>
+    </section>
+</main>
 </body>
 </html>
