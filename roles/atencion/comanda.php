@@ -6,11 +6,15 @@
 require_once '../../config/db.php';
 requireRole(['atencion', 'admin', 'encargado', 'superadmin']);
 
+$desde_gestion_mesas = ($_GET['origen'] ?? '') === 'mesas'
+    && in_array($_SESSION['rol'], ['admin', 'encargado', 'superadmin'], true);
+$url_volver = BASE_URL . ($desde_gestion_mesas ? '/roles/admin/mesas.php' : '/roles/atencion/dashboard.php');
+
 $restauranteId = $_SESSION['restaurante_id'];
 $pedidoId = (int)($_GET['pedido_id'] ?? 0);
 $mesaId   = (int)($_GET['mesa_id']   ?? 0);
 
-if (!$pedidoId) { header('Location: dashboard.php'); exit; }
+if (!$pedidoId) { header('Location: ' . $url_volver); exit; }
 
 $db = getDB();
 
@@ -22,7 +26,7 @@ $stPed = $db->prepare("
 ");
 $stPed->execute([$pedidoId, $restauranteId]);
 $pedido = $stPed->fetch();
-if (!$pedido) { header('Location: dashboard.php'); exit; }
+if (!$pedido) { header('Location: ' . $url_volver); exit; }
 
 $stCats = $db->prepare("SELECT * FROM categorias WHERE restaurante_id = ? AND activo = 1 ORDER BY orden");
 $stCats->execute([$restauranteId]);
@@ -114,7 +118,7 @@ require_once '../../includes/header.php';
                 </h2>
                 <p>Selecciona productos para añadir al pedido</p>
             </div>
-            <a href="dashboard.php" class="btn btn-ghost btn-sm">
+            <a href="<?= htmlspecialchars($url_volver, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-ghost btn-sm">
                 <i class="fa-solid fa-arrow-left"></i> Volver
             </a>
         </div>
@@ -265,6 +269,7 @@ require_once '../../includes/header.php';
 <script>
 const PEDIDO_ID      = <?= $pedidoId ?>;
 const RESTAURANTE_ID = <?= $restauranteId ?>;
+const URL_VOLVER = <?= json_encode($url_volver, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 const CLAVE_ENVIO = `comanda:${RESTAURANTE_ID}:<?= (int)$_SESSION['usuario_id'] ?>:${PEDIDO_ID}`;
 let envioPendiente = null;
 let enviando = false;
@@ -504,7 +509,7 @@ async function enviarACocina() {
         if (json.success) {
             limpiarEnvioPendiente();
             Toast.exito('¡Pedido enviado a cocina!');
-            setTimeout(() => window.location.href = 'dashboard.php', 800);
+            setTimeout(() => window.location.href = URL_VOLVER, 800);
             return;
         }
         if (json.data?.envio_rechazado) limpiarEnvioPendiente();

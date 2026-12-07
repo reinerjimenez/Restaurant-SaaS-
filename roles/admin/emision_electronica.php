@@ -1,19 +1,29 @@
 <?php
 require_once '../../config/db.php';
-requireRole(['admin', 'superadmin']);
+requireRole(['admin', 'encargado', 'superadmin']);
+
+$puede_configurar = in_array($_SESSION['rol'], ['admin', 'superadmin'], true);
+$es_post = $_SERVER['REQUEST_METHOD'] === 'POST';
+$accion = $es_post ? ($_POST['accion'] ?? '') : '';
+if ($accion === 'configurar' && !$puede_configurar) {
+    http_response_code(403);
+    if (es_peticion_ajax()) jsonResponse(false, null, 'Acceso denegado');
+    exit('Acceso denegado');
+}
+
 require_once '../../includes/emision_fiscal.php';
 $db = getDB();
 $restaurante_id = (int)$_SESSION['restaurante_id'];
 $disponible = emision_esquema_disponible($db);
 $error = '';
 $mensaje = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($es_post) {
     try {
         if (!$disponible) throw new DomainException('Falta ejecutar manualmente Database/011_emision_electronica.sql.');
-        if (($_POST['accion'] ?? '') === 'configurar') {
+        if ($accion === 'configurar') {
             emision_guardar_config($db, $restaurante_id, $_POST);
             $mensaje = 'Configuración de emisión guardada.';
-        } elseif (($_POST['accion'] ?? '') === 'solicitar') {
+        } elseif ($accion === 'solicitar') {
             $id = emision_solicitar($db, $restaurante_id, (int)$_SESSION['usuario_id'], $_POST);
             $mensaje = "Documento #$id preparado. No se volvió a cobrar la venta. Revisa su ambiente y estado en el historial.";
         } else throw new DomainException('Acción no válida.');
@@ -35,6 +45,11 @@ if ($disponible) {
     $st->execute([$restaurante_id]);
     $documentos = $st->fetchAll();
 }
+$modos = [
+    'desactivado' => 'Desactivado',
+    'pruebas' => 'Pruebas sin validez tributaria',
+    'produccion' => 'Producción (requiere autorización)',
+];
 function fiscal_html(mixed $valor): string { return htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8'); }
 $pageTitle = 'Emisión electrónica';
 $activeMenu = 'facturacion';
@@ -42,14 +57,24 @@ require_once '../../includes/header.php';
 ?>
 <div class="page-content">
     <h1>Emisión electrónica — preparación</h1>
+    <?php if ($puede_configurar): ?>
     <p>Configura los documentos de este restaurante. Los ensayos no tienen validez tributaria; producción requiere habilitación individual en el servidor.</p>
     <p><a href="nubefact_config.php" class="btn btn-ghost" style="min-height:44px">Configurar NubeFacT</a></p>
     <p><a href="config_facturacion.php" class="btn btn-ghost" style="min-height:44px">Volver a datos del restaurante</a></p>
-    <?php if (!$disponible): ?>
-        <div class="card" role="alert">Creé el script Database/011_emision_electronica.sql. Ejecútalo manualmente en phpMyAdmin antes de probar este módulo.</div>
+    <?php elseif ($cfg): ?>
+    <div class="card mb-20">
+        <p><strong>Modo configurado:</strong> <?= fiscal_html($modos[$cfg['modo']] ?? 'No disponible') ?></p>
+        <p><strong>RUC configurado:</strong> <?= fiscal_html($cfg['ruc'] !== '' ? $cfg['ruc'] : 'No configurado') ?></p>
+    </div>
     <?php else: ?>
+        <div class="card mb-20" role="status">El administrador aún no configuró la emisión electrónica.</div>
+    <?php endif; ?>
+    <?php if (!$disponible && $puede_configurar): ?>
+        <div class="card" role="alert">Creé el script Database/011_emision_electronica.sql. Ejecútalo manualmente en phpMyAdmin antes de probar este módulo.</div>
+    <?php elseif ($disponible): ?>
     <?php if ($error): ?><div class="card" role="alert"><?= fiscal_html($error) ?></div><?php endif; ?>
     <?php if ($mensaje): ?><div class="card" role="status"><?= fiscal_html($mensaje) ?></div><?php endif; ?>
+    <?php if ($puede_configurar): ?>
     <form method="post" class="card mb-20">
         <h2>Datos fiscales</h2>
         <input type="hidden" name="csrf_token" value="<?= fiscal_html(getCsrfToken()) ?>">
@@ -57,7 +82,7 @@ require_once '../../includes/header.php';
         <input type="hidden" name="accion" value="configurar">
         <label class="form-label" for="modo">Modo</label>
         <select id="modo" name="modo" class="form-control">
-            <?php foreach (['desactivado' => 'Desactivado', 'pruebas' => 'Pruebas sin validez tributaria', 'produccion' => 'Producción (requiere autorización)'] as $valor => $etiqueta): ?>
+            <?php foreach ($modos as $valor => $etiqueta): ?>
             <option value="<?= $valor ?>" <?= ($cfg['modo'] ?? '') === $valor ? 'selected' : '' ?>><?= $etiqueta ?></option>
             <?php endforeach; ?>
         </select>
@@ -75,6 +100,7 @@ require_once '../../includes/header.php';
         <p>NubeFacT utiliza sus propias series y requiere una conexión habilitada para este RUC. El flujo directo a SUNAT requiere su configuración de servidor. No cargues Clave SOL ni certificados en este formulario.</p>
         <button class="btn btn-primary" style="min-height:44px" type="submit">Guardar datos fiscales</button>
     </form>
+    <?php endif; ?>
     <form method="post" class="card mb-20">
         <h2>Preparar boleta o factura</h2>
         <p>Indica el ID de un pedido ya cobrado de este restaurante. No genera un segundo cobro. Revisa el comprobante en el historial para confirmar su estado.</p>

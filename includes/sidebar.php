@@ -74,6 +74,7 @@ if ($rol === 'superadmin') {
             <li><a href="<?= BASE_URL ?>/roles/admin/historial.php"><span class="menu-icon"><i class="fa-solid fa-clock-rotate-left"></i></span> Historial</a></li>
             <li><a href="<?= BASE_URL ?>/roles/admin/historial_comprobantes.php"><span class="menu-icon"><i class="fa-solid fa-file-invoice"></i></span> Comprobantes</a></li>
             <li><a href="<?= BASE_URL ?>/roles/admin/caja.php"><span class="menu-icon"><i class="fa-solid fa-cash-register"></i></span> Caja</a></li>
+            <li><a href="<?= BASE_URL ?>/roles/admin/emision_electronica.php"><span class="menu-icon"><i class="fa-solid fa-file-invoice"></i></span> Emisión electrónica</a></li>
 
         <?php elseif ($rol === 'atencion'): ?>
             <li><a href="<?= BASE_URL ?>/roles/atencion/dashboard.php"><span class="menu-icon"><i class="fa-solid fa-map-location-dot"></i></span> Mapa de Mesas</a></li>

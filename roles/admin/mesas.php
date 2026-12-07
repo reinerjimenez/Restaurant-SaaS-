@@ -284,7 +284,7 @@ function clickMesa(mesa) {
                    class="btn btn-ghost btn-full btn-lg">
                    <i class="fa-solid fa-eye"></i> Ver pedido actual
                 </button>
-                <a href="<?= BASE_URL ?>/roles/atencion/comanda.php?pedido_id=${mesa.pedido_id}&mesa_id=${mesa.id}"
+                <a href="<?= BASE_URL ?>/roles/atencion/comanda.php?pedido_id=${mesa.pedido_id}&amp;mesa_id=${mesa.id}&amp;origen=mesas"
                    class="btn btn-naranja btn-full btn-lg">
                    <i class="fa-solid fa-plus"></i> Añadir platos al pedido
                 </a>
@@ -322,7 +322,7 @@ async function crearPedidoYIr(tipo) {
         });
         const json = await res.json();
         if (json.success) {
-            window.location.href = `${BASE_URL}/roles/atencion/comanda.php?pedido_id=${json.data.pedido_id}&mesa_id=${mesaActual.id}`;
+            window.location.href = `${BASE_URL}/roles/atencion/comanda.php?pedido_id=${json.data.pedido_id}&mesa_id=${mesaActual.id}&origen=mesas`;
         } else { Toast.error(json.message); Loading.hide(); }
     } catch(e) { Toast.error('Error de conexión'); Loading.hide(); }
 }
@@ -459,7 +459,7 @@ function renderDetalle(p, mesaId) {
     const botonesDiv = document.createElement('div');
     botonesDiv.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:16px;';
     const linkComanda = document.createElement('a');
-    linkComanda.href = `<?= BASE_URL ?>/roles/atencion/comanda.php?pedido_id=${parseInt(p.id)}&mesa_id=${parseInt(mesaId)}`;
+    linkComanda.href = `<?= BASE_URL ?>/roles/atencion/comanda.php?pedido_id=${parseInt(p.id)}&mesa_id=${parseInt(mesaId)}&origen=mesas`;
     linkComanda.className = 'btn btn-naranja btn-full';
     linkComanda.innerHTML = '<i class="fa-solid fa-plus"></i> Añadir más platos';
     const linkCobrar = document.createElement('a');

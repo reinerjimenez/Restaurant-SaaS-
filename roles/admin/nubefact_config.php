@@ -1,5 +1,10 @@
 <?php
 require_once '../../config/db.php';
+if (($_SESSION['rol'] ?? '') === 'encargado') {
+    http_response_code(403);
+    if (es_peticion_ajax()) jsonResponse(false, null, 'No autorizado');
+    exit('Acceso denegado');
+}
 requireRole(['admin', 'superadmin']);
 require_once '../../includes/emision_fiscal.php';
 require_once '../../includes/nubefact_config.php';

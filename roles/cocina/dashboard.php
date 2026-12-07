@@ -33,9 +33,11 @@ body.cocina-lectura-extra { --ck-card-width: 310px; --ck-space: 14px; --ck-gap: 
 .ck-item-info { min-width: 0; overflow-wrap: anywhere; }
 .ck-qty { width: var(--ck-qty-size); height: var(--ck-qty-size); font-size: var(--ck-secondary-font); }
 .ck-mesa { font-size: var(--ck-mesa-font); }
+.ck-tipo { opacity: 1; }
 .ck-tipo span { font-size: var(--ck-secondary-font) !important; }
-.ck-tipo .ck-etiqueta-tipo { display:inline-flex; align-items:center; gap:3px; padding:2px 5px; border-radius:4px; font-size:var(--ck-tipo-font) !important; font-weight:700; line-height:1.15; white-space:nowrap; color:#fff; background:#253149; }
-.ck-tipo .ck-etiqueta-tipo.aqui { background:#17445a; }
+.ck-tipo .ck-etiqueta-tipo { display:inline-flex; align-items:center; gap:3px; padding:2px 5px; border-radius:4px; font-size:var(--ck-tipo-font) !important; font-weight:700; line-height:1.15; white-space:nowrap; }
+.ck-etiqueta-tipo.llevar { color:#422006; background:#fcd34d; }
+.ck-etiqueta-tipo.aqui { color:#082f49; background:#7dd3fc; }
 .ck-btn-listo { position:relative; display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0; background:transparent !important; }
 .ck-btn-listo::before { content:""; position:absolute; width:var(--ck-icon-box); height:var(--ck-icon-box); border-radius:4px; background:var(--warning-bg); }
 .ck-btn-listo.listo::before { background:var(--success-bg); }
@@ -47,6 +49,8 @@ body.cocina-lectura-extra { --ck-card-width: 310px; --ck-space: 14px; --ck-gap: 
 body.cocina-palette-suave .cocina-header, body.cocina-palette-suave .cocina-card, body.cocina-palette-suave .cocina-card-header { background:#263746; border-color:#526879; }
 body.cocina-palette-suave .cocina-card.urgente .cocina-card-header { background:#694b43; }
 body.cocina-palette-suave .ck-nombre { color:#fff; }
+body.cocina-palette-suave .ck-etiqueta-tipo.llevar { background:#e3cf9b; }
+body.cocina-palette-suave .ck-etiqueta-tipo.aqui { background:#b5d5e4; }
 .ck-nombre { font-size:var(--ck-font, 1rem) !important; }
 .ck-opciones,.ck-tipo { font-size:var(--ck-secondary-font) !important; color:#e2e8f0 !important; }
 .ck-tiempo { font-size:var(--ck-time-font) !important; padding: calc(var(--ck-space) / 2) var(--ck-space); }
