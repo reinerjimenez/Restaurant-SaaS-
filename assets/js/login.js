@@ -4,6 +4,7 @@ const alternarContrasena = document.getElementById('toggle-pass');
 const textoAlternarContrasena = alternarContrasena.querySelector('.acceso-clave-texto');
 const botonAcceso = document.getElementById('btn-login');
 const etiquetaAcceso = document.getElementById('login-etiqueta');
+const textoAcceso = etiquetaAcceso.textContent;
 const estadoAcceso = document.getElementById('login-estado');
 
 alternarContrasena.hidden = false;
@@ -17,7 +18,7 @@ alternarContrasena.addEventListener('click', () => {
 
 function actualizarEnvioAcceso(enviando) {
     botonAcceso.disabled = enviando;
-    etiquetaAcceso.textContent = enviando ? 'Verificando…' : 'Ingresar';
+    etiquetaAcceso.textContent = enviando ? 'Verificando…' : textoAcceso;
     estadoAcceso.textContent = enviando ? 'Verificando credenciales.' : '';
 }
 

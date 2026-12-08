@@ -77,15 +77,34 @@ $identificador = is_string($identificador) ? $identificador : '';
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
                     <div class="acceso-campo">
-                        <label for="email">Usuario o correo</label>
-                        <input type="text" id="email" name="email" value="<?= htmlspecialchars($identificador, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
-                               autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required>
+                        <label for="email">
+                            <svg class="acceso-icono" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="12" cy="7" r="4"/>
+                                <path d="M5 21v-2a7 7 0 0 1 14 0v2z"/>
+                            </svg>
+                            Usuario o correo
+                        </label>
+                        <div class="acceso-entrada">
+                            <span class="acceso-arroba" aria-hidden="true">@</span>
+                            <input type="text" id="email" name="email" value="<?= htmlspecialchars($identificador, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                                   placeholder="Tu usuario o correo" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required>
+                        </div>
                     </div>
 
                     <div class="acceso-campo">
-                        <label for="password">Contraseña</label>
-                        <div class="acceso-clave">
-                            <input type="password" id="password" name="password" autocomplete="current-password" required>
+                        <label for="password">
+                            <svg class="acceso-icono" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/>
+                                <rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/>
+                            </svg>
+                            Contraseña
+                        </label>
+                        <div class="acceso-entrada acceso-clave">
+                            <svg class="acceso-icono acceso-icono-entrada" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/>
+                                <rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/>
+                            </svg>
+                            <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
                             <button type="button" id="toggle-pass" aria-controls="password" aria-label="Mostrar contraseña" hidden>
                                 <span class="acceso-clave-texto">Mostrar</span>
                                 <svg class="acceso-clave-ojo" viewBox="0 0 24 24" width="20" height="20" fill="none"
@@ -99,15 +118,23 @@ $identificador = is_string($identificador) ? $identificador : '';
                     </div>
 
                     <button type="submit" class="acceso-enviar" id="btn-login">
-                        <span id="login-etiqueta">Ingresar</span>
+                        <svg class="acceso-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M3 12h11m-4-4 4 4-4 4"/>
+                        </svg>
+                        <span id="login-etiqueta">Ingresar al sistema</span>
                     </button>
                     <span class="acceso-solo-lector" id="login-estado" role="status"></span>
                 </form>
             </div>
 
             <footer class="acceso-pie">
-                <p>Desarrollado por <a href="https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/" target="_blank" rel="noopener noreferrer">Reiner Jimenez</a> · R.DEV</p>
-                <p>© <?= date('Y') ?> MESORA</p>
+                <p>
+                    Desarrollado por <a href="https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/" target="_blank" rel="noopener noreferrer"><strong>Reiner Jimenez</strong></a>
+                    <a class="acceso-pie-red" href="https://www.facebook.com/share/1FQ3bnNWEf/?mibextid=wwXIfr"
+                       target="_blank" rel="noopener noreferrer" aria-label="R.DEV en Facebook"><span>R.DEV</span></a>
+                </p>
+                <p>© <?= date('Y') ?> MESORA · Todos los derechos reservados</p>
             </footer>
         </div>
     </section>
