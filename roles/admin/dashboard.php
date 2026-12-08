@@ -57,6 +57,9 @@ require_once '../../includes/header.php';
 
 <style>
 /* Estilos responsive para el Dashboard */
+.admin-dashboard {
+    container: admin-dashboard / inline-size;
+}
 .head-dashboard {
     display: flex;
     align-items: center;
@@ -68,6 +71,11 @@ require_once '../../includes/header.php';
     display: flex;
     align-items: center;
     gap: 16px;
+    min-width: 0;
+}
+.head-brand-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 .head-brand-info h1 {
     font-size: 1.6rem;
@@ -90,11 +98,24 @@ require_once '../../includes/header.php';
     display: flex;
     gap: 8px;
 }
+.dashboard-payments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+}
 .dashboard-bottom-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     margin-bottom: 24px;
+}
+.dashboard-row-label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dashboard-row-amount {
+    flex-shrink: 0;
 }
 
 @media (max-width: 768px) {
@@ -120,9 +141,48 @@ require_once '../../includes/header.php';
         grid-template-columns: 1fr;
     }
 }
+
+@media (min-width: 861px) {
+    .admin-dashboard {
+        max-width: 1560px;
+        margin-inline: auto;
+        padding-inline: clamp(20px, 2.25vw, 36px);
+    }
+    .head-actions {
+        flex-shrink: 0;
+    }
+    .head-actions .btn {
+        min-height: 44px;
+    }
+}
+
+/* Las columnas se ajustan al espacio disponible junto al menú lateral. */
+@container admin-dashboard (min-width: 740px) {
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+    .dashboard-stats > .stats-grid {
+        display: contents;
+    }
+    .dashboard-payments-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@container admin-dashboard (min-width: 1120px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .dashboard-bottom-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+}
 </style>
 
-        <div class="page-content">
+        <div class="page-content admin-dashboard">
 
             <!-- Encabezado con Branding -->
             <div class="head-dashboard">
@@ -162,46 +222,48 @@ require_once '../../includes/header.php';
             </div>
 
             <!-- Estadísticas -->
-            <div class="stats-grid mb-24">
-                <div class="stat-card verde">
-                    <div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
-                    <div class="stat-valor">S/ <?= number_format($ventas['total_dia'], 2) ?></div>
-                    <div class="stat-label">Ingresos hoy</div>
+            <div class="dashboard-stats">
+                <div class="stats-grid mb-24">
+                    <div class="stat-card verde">
+                        <div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+                        <div class="stat-valor">S/ <?= number_format($ventas['total_dia'], 2) ?></div>
+                        <div class="stat-label">Ingresos hoy</div>
+                    </div>
+                    <div class="stat-card rojo">
+                        <div class="stat-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
+                        <div class="stat-valor">S/ <?= number_format($gastosDia, 2) ?></div>
+                        <div class="stat-label">Gastos hoy</div>
+                    </div>
+                    <div class="stat-card azul" style="background: var(--primary-light); border-color: var(--primary);">
+                        <div class="stat-icon" style="color: var(--primary);"><i class="fa-solid fa-piggy-bank"></i></div>
+                        <div class="stat-valor" style="color: var(--primary);">S/ <?= number_format($utilidadDia, 2) ?></div>
+                        <div class="stat-label" style="color: var(--primary);">Utilidad hoy</div>
+                    </div>
+                    <div class="stat-card naranja">
+                        <div class="stat-icon"><i class="fa-solid fa-chair"></i></div>
+                        <div class="stat-valor"><?= $mesasOcupadas ?> / <?= $totalMesas ?></div>
+                        <div class="stat-label">Mesas ocupadas</div>
+                    </div>
                 </div>
-                <div class="stat-card rojo">
-                    <div class="stat-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
-                    <div class="stat-valor">S/ <?= number_format($gastosDia, 2) ?></div>
-                    <div class="stat-label">Gastos hoy</div>
-                </div>
-                <div class="stat-card azul" style="background: var(--primary-light); border-color: var(--primary);">
-                    <div class="stat-icon" style="color: var(--primary);"><i class="fa-solid fa-piggy-bank"></i></div>
-                    <div class="stat-valor" style="color: var(--primary);">S/ <?= number_format($utilidadDia, 2) ?></div>
-                    <div class="stat-label" style="color: var(--primary);">Utilidad hoy</div>
-                </div>
-                <div class="stat-card naranja">
-                    <div class="stat-icon"><i class="fa-solid fa-chair"></i></div>
-                    <div class="stat-valor"><?= $mesasOcupadas ?> / <?= $totalMesas ?></div>
-                    <div class="stat-label">Mesas ocupadas</div>
-                </div>
-            </div>
 
-            <div class="stats-grid mb-24">
-                <div class="stat-card rojo">
-                    <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
-                    <div class="stat-valor"><?= $ventas['pedidos_dia'] ?></div>
-                    <div class="stat-label">Pedidos cobrados</div>
-                </div>
-                <div class="stat-card dorado">
-                    <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
-                    <div class="stat-valor"><?= $pedidosActivos ?></div>
-                    <div class="stat-label">Pedidos activos</div>
+                <div class="stats-grid mb-24">
+                    <div class="stat-card rojo">
+                        <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+                        <div class="stat-valor"><?= $ventas['pedidos_dia'] ?></div>
+                        <div class="stat-label">Pedidos cobrados</div>
+                    </div>
+                    <div class="stat-card dorado">
+                        <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <div class="stat-valor"><?= $pedidosActivos ?></div>
+                        <div class="stat-label">Pedidos activos</div>
+                    </div>
                 </div>
             </div>
 
             <!-- Ingresos por método de pago -->
             <div class="card mb-24">
                 <div class="card-title"><i class="fa-solid fa-credit-card"></i> Ingresos por método de pago — hoy</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;">
+                <div class="dashboard-payments-grid">
                     <?php
                     $metodoInfo = [
                         'efectivo'      => ['fa-money-bill-wave', 'Efectivo'],
@@ -229,11 +291,11 @@ require_once '../../includes/header.php';
                         <?php foreach ($topProductos as $i => $p): ?>
                         <div style="display:flex;align-items:center;gap:10px;">
                             <div style="width:26px;height:26px;background:<?= $i===0?'var(--warning)':($i===1?'var(--border)':'var(--bg-secondary)') ?>;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:var(--text-primary);flex-shrink:0;"><?= $i+1 ?></div>
-                            <div style="flex:1;">
+                            <div class="dashboard-row-label">
                                 <div style="font-size:.875rem;font-weight:600;color:var(--text-primary);"><?= htmlspecialchars($p['nombre']) ?></div>
                                 <div style="font-size:.72rem;color:var(--text-secondary);"><?= $p['vendidos'] ?> vendidos</div>
                             </div>
-                            <div style="font-size:.875rem;font-weight:700;color:var(--primary);">S/ <?= number_format($p['ingreso'],2) ?></div>
+                            <div class="dashboard-row-amount" style="font-size:.875rem;font-weight:700;color:var(--primary);">S/ <?= number_format($p['ingreso'],2) ?></div>
                         </div>
                         <?php endforeach; ?>
                     </div>
@@ -255,13 +317,13 @@ require_once '../../includes/header.php';
                             <span style="color:var(--text-muted);font-size:.875rem;">
                                 <i class="fa-solid <?= $p['tipo']==='aqui' ? 'fa-house' : 'fa-bag-shopping' ?>"></i>
                             </span>
-                            <div style="flex:1;">
+                            <div class="dashboard-row-label">
                                 <div style="font-size:.82rem;font-weight:600;color:var(--text-primary);">
                                     <?= $p['mesa_numero'] ? 'Mesa '.$p['mesa_numero'] : 'Para Llevar' ?>
                                 </div>
                                 <div style="font-size:.7rem;color:var(--text-secondary);"><?= htmlspecialchars($p['cajero']) ?> · <?= date('H:i', strtotime($p['cobrado_en'])) ?></div>
                             </div>
-                            <div style="font-weight:700;font-size:.88rem;color:var(--success);">S/ <?= number_format($p['total'],2) ?></div>
+                            <div class="dashboard-row-amount" style="font-weight:700;font-size:.88rem;color:var(--success);">S/ <?= number_format($p['total'],2) ?></div>
                         </div>
                         <?php endforeach; ?>
                     </div>

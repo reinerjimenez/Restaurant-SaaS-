@@ -44,12 +44,13 @@ $identificador = is_string($identificador) ? $identificador : '';
     <meta property="og:image:alt" content="MESORA, gestión inteligente para restaurantes">
     <meta name="twitter:card" content="summary_large_image">
     <title>Iniciar sesión | MESORA</title>
-    <meta name="theme-color" content="#17192d">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/mesora_favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48">
+    <meta name="theme-color" content="#011135">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/login.css">
-    <script defer src="<?= BASE_URL ?>/assets/js/login.js"></script>
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/login.css?v=<?= filemtime(__DIR__ . '/assets/css/login.css') ?>">
+    <script defer src="<?= BASE_URL ?>/assets/js/login.js?v=<?= filemtime(__DIR__ . '/assets/js/login.js') ?>"></script>
 </head>
 <body class="acceso">
 <main class="acceso-layout">
@@ -57,42 +58,52 @@ $identificador = is_string($identificador) ? $identificador : '';
         <img src="<?= BASE_URL ?>/assets/mesora.webp" alt="MESORA" class="acceso-logo" width="1536" height="1024">
         <div class="acceso-edicion">
             <p class="acceso-etiqueta">Nueva edición</p>
-            <p class="acceso-titular">Gestiona tu restaurante desde MESORA</p>
+            <p class="acceso-titular">De la mesa a la caja</p>
             <p class="acceso-novedades">Gestiona las mesas de tu restaurante, toma pedidos, coordina con cocina y cobra desde el mismo sistema. Tu equipo de atención, cocina y caja trabaja en un solo lugar.</p>
         </div>
     </section>
 
     <section class="acceso-panel" aria-labelledby="acceso-titulo">
-        <div class="acceso-caja">
-            <h1 id="acceso-titulo">Inicia sesión</h1>
-            <p class="acceso-intro">Accede al panel de tu restaurante.</p>
+        <div class="acceso-bloque">
+            <div class="acceso-caja">
+                <h1 id="acceso-titulo">Inicia sesión</h1>
+                <p class="acceso-intro">Accede al panel de tu restaurante.</p>
 
-            <?php if ($error): ?>
-            <p class="acceso-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
-            <?php endif; ?>
+                <?php if ($error): ?>
+                <p class="acceso-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                <?php endif; ?>
 
-            <form action="<?= BASE_URL ?>/auth/login.php" method="POST" id="form-login" class="acceso-formulario">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <form action="<?= BASE_URL ?>/auth/login.php" method="POST" id="form-login" class="acceso-formulario">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
-                <div class="acceso-campo">
-                    <label for="email">Usuario o correo</label>
-                    <input type="text" id="email" name="email" value="<?= htmlspecialchars($identificador, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
-                           autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required>
-                </div>
-
-                <div class="acceso-campo">
-                    <label for="password">Contraseña</label>
-                    <div class="acceso-clave">
-                        <input type="password" id="password" name="password" autocomplete="current-password" required>
-                        <button type="button" id="toggle-pass" aria-controls="password" aria-label="Mostrar contraseña" hidden>Mostrar</button>
+                    <div class="acceso-campo">
+                        <label for="email">Usuario o correo</label>
+                        <input type="text" id="email" name="email" value="<?= htmlspecialchars($identificador, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                               autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required>
                     </div>
-                </div>
 
-                <button type="submit" class="acceso-enviar" id="btn-login">
-                    <span id="login-etiqueta">Ingresar</span>
-                </button>
-                <span class="acceso-solo-lector" id="login-estado" role="status"></span>
-            </form>
+                    <div class="acceso-campo">
+                        <label for="password">Contraseña</label>
+                        <div class="acceso-clave">
+                            <input type="password" id="password" name="password" autocomplete="current-password" required>
+                            <button type="button" id="toggle-pass" aria-controls="password" aria-label="Mostrar contraseña" hidden>
+                                <span class="acceso-clave-texto">Mostrar</span>
+                                <svg class="acceso-clave-ojo" viewBox="0 0 24 24" width="20" height="20" fill="none"
+                                     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="2.75"/>
+                                    <path class="acceso-clave-ocultar" d="m3 3 18 18"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="acceso-enviar" id="btn-login">
+                        <span id="login-etiqueta">Ingresar</span>
+                    </button>
+                    <span class="acceso-solo-lector" id="login-estado" role="status"></span>
+                </form>
+            </div>
 
             <footer class="acceso-pie">
                 <p>Desarrollado por <a href="https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/" target="_blank" rel="noopener noreferrer">Reiner Jimenez</a> · R.DEV</p>

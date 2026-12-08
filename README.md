@@ -123,6 +123,6 @@ php tests/comprobante_termico.php
 
 ## Créditos
 
-Proyecto privado desarrollado por [Reiner Jimenez · R.DEV](https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/). Fotografía de la portada y del acceso de [Noah Barblan](https://www.pexels.com/photo/chef-preparing-plated-meals-in-restaurant-kitchen-38127716/) bajo la [licencia de Pexels](https://www.pexels.com/license/).
+Proyecto privado desarrollado por [Reiner Jimenez · R.DEV](https://www.linkedin.com/in/reiner-jairo-jim%C3%A9nez-huaman-9234a9388/). Fotografía de la portada de [Noah Barblan](https://www.pexels.com/photo/chef-preparing-plated-meals-in-restaurant-kitchen-38127716/) bajo la [licencia de Pexels](https://www.pexels.com/license/). Imagen del acceso generada con OpenAI.
 
 Tipografía de los títulos gráficos: [Oxanium, de Severin Meyer](https://github.com/sevmeyer/oxanium).

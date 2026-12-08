@@ -1,10 +1,13 @@
 .acceso {
-    --acceso-azul: #17192d;
-    --acceso-tinta: #202238;
-    --acceso-secundario: #56596b;
-    --acceso-fondo: #f8f8fc;
+    --acceso-azul: #011135;
+    --acceso-azul-interaccion: #162d56;
+    --acceso-tinta: #142039;
+    --acceso-secundario: #516078;
+    --acceso-fondo: #e2eaf6;
     --acceso-ambar: #ffd39d;
-    --acceso-foco: #5146a5;
+    --acceso-foco: #275bb9;
+    --acceso-borde-campo: #7989a0;
+    --acceso-radio-campo: .375rem;
     margin: 0;
     background: var(--acceso-fondo);
     color: var(--acceso-tinta);
@@ -66,84 +69,120 @@
     padding: clamp(2.25rem, 8vw, 4rem) clamp(1.25rem, 5vw, 3rem) 2rem;
 }
 
-.acceso-caja { width: min(100%, 25rem); }
+.acceso-bloque {
+    display: grid;
+    gap: 1.5rem;
+    width: min(100%, 27rem);
+}
+
+.acceso-caja {
+    min-width: 0;
+    padding: clamp(1.25rem, 5vw, 2rem);
+    border: 1px solid #c8d4e4;
+    border-radius: .75rem;
+    background: #fff;
+}
 
 .acceso-caja h1 {
     margin: 0;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 800;
-    line-height: 1.12;
-    letter-spacing: -.05em;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.035em;
 }
 
 .acceso-intro {
-    margin: .75rem 0 1.85rem;
+    margin: .5rem 0 1.75rem;
     color: var(--acceso-secundario);
 }
 
 .acceso-formulario,
 .acceso-campo {
     display: grid;
-    gap: .45rem;
+    gap: .375rem;
 }
 
-.acceso-formulario { gap: 1.05rem; }
+.acceso-formulario { gap: 1.125rem; }
 
 .acceso-campo label {
     font-size: .875rem;
     font-weight: 650;
 }
 
-.acceso-campo input {
+.acceso-campo input,
+.acceso-clave {
     width: 100%;
     min-width: 0;
     min-height: 52px;
-    border: 1px solid #85899c;
-    border-radius: .625rem;
-    padding: .75rem .875rem;
+    border: 1px solid var(--acceso-borde-campo);
+    border-radius: var(--acceso-radio-campo);
     background: #fff;
+}
+
+.acceso-campo input {
+    padding: .75rem .875rem;
     color: inherit;
     font: inherit;
 }
 
-.acceso-clave { position: relative; }
-.acceso-clave input { padding-inline-end: 6rem; }
+.acceso-campo > input:focus,
+.acceso-clave:focus-within {
+    border-color: var(--acceso-foco);
+}
+
+.acceso-clave {
+    display: flex;
+    align-items: center;
+}
+
+.acceso-clave input {
+    flex: 1;
+    min-height: 50px;
+    border: 0;
+    background: transparent;
+}
+
+.acceso-clave input:focus-visible { outline-offset: -3px; }
 
 .acceso-clave button {
-    position: absolute;
-    inset: 4px 4px auto auto;
-    min-width: 5rem;
+    flex: none;
+    min-width: 4.75rem;
     min-height: 44px;
-    padding: 0 .5rem;
+    padding: 0 .625rem;
+    margin-inline-end: .1875rem;
     border: 0;
-    border-radius: .375rem;
-    background: #fff;
-    color: #413878;
+    border-inline-start: 1px solid #d9e1ec;
+    border-radius: 0;
+    background: transparent;
+    color: var(--acceso-azul-interaccion);
     font: 650 .875rem Inter, system-ui, sans-serif;
     cursor: pointer;
 }
 
 .acceso-clave button:focus-visible { outline-offset: -2px; }
 
+.acceso-clave-ojo,
+.acceso-clave-ocultar { display: none; }
+
 .acceso-enviar {
     min-height: 52px;
-    margin-top: .45rem;
+    margin-top: .375rem;
     padding: .75rem 1rem;
     border: 0;
-    border-radius: .625rem;
+    border-radius: var(--acceso-radio-campo);
     background: var(--acceso-azul);
     color: #fff;
     font: 700 1rem Inter, system-ui, sans-serif;
     cursor: pointer;
 }
 
-.acceso-clave button:active { background: #edebf8; }
-.acceso-enviar:active:not(:disabled) { background: #2d3051; }
+.acceso-clave button:active { background: #e8eef8; }
+.acceso-enviar:active:not(:disabled) { background: var(--acceso-azul-interaccion); }
 .acceso-enviar:disabled { background: #494d68; cursor: wait; }
 
 @media (hover: hover) and (pointer: fine) {
-    .acceso-clave button:hover { background: #edebf8; }
-    .acceso-enviar:hover:not(:disabled) { background: #2d3051; }
+    .acceso-clave button:hover { background: #e8eef8; }
+    .acceso-enviar:hover:not(:disabled) { background: var(--acceso-azul-interaccion); }
 }
 
 .acceso-error {
@@ -163,9 +202,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: .4rem .8rem;
-    margin-top: 2rem;
-    padding-top: 1rem;
-    border-top: 1px solid #dbdcea;
+    padding-inline: .25rem;
     color: var(--acceso-secundario);
     font-size: .75rem;
 }
@@ -185,100 +222,111 @@
 @media (max-width: 899px) {
     .acceso-layout {
         align-content: start;
-        gap: 1.35rem;
-        padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-            max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-        background-color: var(--acceso-azul);
-        background-image: linear-gradient(180deg, #13152675, #131526b8 15rem, #13152638 29rem, #13152658), url("../login-servicio.webp");
-        background-position: center, center 48%;
-        background-size: cover;
-        background-repeat: no-repeat;
-    }
-
-    .acceso-marca,
-    .acceso-panel {
-        width: min(100%, 28rem);
-        justify-self: center;
+        background: #fff;
     }
 
     .acceso-marca {
         display: grid;
-        gap: .65rem;
-        padding: 0 .5rem;
-        background: transparent;
+        align-content: space-between;
+        justify-items: start;
+        gap: 1.5rem;
+        min-block-size: clamp(15rem, 35svh, 21rem);
+        padding-block: max(1rem, env(safe-area-inset-top)) 1.25rem;
+        padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
+        background-image: linear-gradient(180deg, #01113540, #0111350d 30%, #011135d9 77%, #011135),
+            url("../login_cocina_movil.webp");
+        background-position: center, center 54%;
+        background-size: cover;
     }
 
-    .acceso-logo { width: 5.75rem; margin-inline-start: -.65rem; }
+    .acceso-logo { width: 5.25rem; margin-inline-start: -.75rem; }
     .acceso-etiqueta { margin-bottom: .35rem; }
 
     .acceso-novedades {
-        max-width: 39ch;
-        font-size: .9375rem;
-        line-height: 1.55;
+        max-width: 44ch;
+        font-size: .875rem;
+        line-height: 1.5;
     }
 
     .acceso-panel {
-        --acceso-secundario: #414457;
-        display: block;
-        padding: clamp(1.25rem, 5vw, 2rem);
-        border: 1px solid #ffffff9c;
-        border-radius: 1.25rem;
-        background: rgb(248 248 252 / 78%);
-        box-shadow: 0 14px 36px #0e102664;
+        padding-block: 1.375rem max(1.25rem, env(safe-area-inset-bottom));
+        padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
     }
 
-    .acceso-caja { width: 100%; }
+    .acceso-bloque { gap: 1rem; }
+
+    .acceso-caja {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
     .acceso-intro { margin: .55rem 0 1.25rem; }
-    .acceso-formulario { gap: .85rem; }
-    .acceso-pie { margin-top: 1.4rem; padding-top: .85rem; }
+    .acceso-formulario { gap: .875rem; }
+    .acceso-clave button {
+        min-width: 44px;
+        padding: 0;
+    }
+    .acceso-clave-texto { display: none; }
+    .acceso-clave-ojo { display: block; margin-inline: auto; }
+    .acceso-clave input[type="text"] + button .acceso-clave-ocultar { display: initial; }
+
+    .acceso-pie {
+        padding: .75rem 0 0;
+        border-block-start: 1px solid #d9e1ec;
+    }
 }
 
 @media (min-width: 900px) {
     .acceso-layout {
-        grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-        padding: 1rem;
-        background: #eae9f2;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     }
 
     .acceso-marca {
         flex-direction: column;
         align-items: flex-start;
         justify-content: space-between;
-        border-radius: 1rem;
-        padding: clamp(2rem, 4vw, 4rem);
-        background-image: linear-gradient(180deg, #17192df2 0%, #17192d0d 34%, #17192d36 46%, #17192df5 76%, #17192d 100%), url("../login-servicio-escritorio.webp");
-        background-position: center;
+        padding: clamp(2rem, 4vw, 4.5rem);
+        background-image: linear-gradient(180deg, #01113566 0%, transparent 32%, transparent 55%, #011135c7 79%, #011135 100%), url("../login_cocina_escritorio.webp");
+        background-position: center, center 52%;
         background-size: cover;
     }
 
-    .acceso-logo { width: 9.5rem; }
-    .acceso-panel { align-items: center; }
+    .acceso-logo { width: 7.5rem; margin-inline-start: -.75rem; }
 
-    .acceso-caja {
-        width: min(100%, 30rem);
-        padding: clamp(1.5rem, 3vw, 2.5rem);
-        border: 1px solid #fff;
-        border-radius: 1.25rem;
-        background: #faf9fd;
-        box-shadow: 0 1px 3px #211c3912, 0 16px 40px -16px #211c3933;
+    .acceso-panel {
+        align-items: center;
+        padding: 2rem clamp(1.75rem, 4vw, 4rem);
+        border-inline-start: 1px solid #c8d4e4;
+        background: #fff;
     }
 
-    .acceso-edicion { max-width: 33rem; }
-    .acceso-etiqueta { margin-bottom: 1rem; font-size: .875rem; }
+    .acceso-caja {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .acceso-pie {
+        padding: 1rem 0 0;
+        border-block-start: 1px solid #d9e1ec;
+    }
+
+    .acceso-edicion { max-width: 30rem; }
+    .acceso-etiqueta { margin-bottom: .5rem; }
 
     .acceso-titular {
         display: block;
-        max-width: 15ch;
-        margin: 0 0 1rem;
-        font-size: clamp(2.25rem, 4.45vw, 4.35rem);
-        font-weight: 800;
-        line-height: 1.04;
-        letter-spacing: -.06em;
+        margin: 0 0 .625rem;
+        font-size: clamp(1.875rem, 3vw, 3rem);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -.035em;
         text-wrap: balance;
     }
 
     .acceso-novedades {
         max-width: 49ch;
-        font-size: 1rem;
+        font-size: .9375rem;
     }
 }

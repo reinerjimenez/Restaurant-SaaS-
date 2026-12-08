@@ -1,6 +1,7 @@
 const formularioAcceso = document.getElementById('form-login');
 const contrasenaAcceso = document.getElementById('password');
 const alternarContrasena = document.getElementById('toggle-pass');
+const textoAlternarContrasena = alternarContrasena.querySelector('.acceso-clave-texto');
 const botonAcceso = document.getElementById('btn-login');
 const etiquetaAcceso = document.getElementById('login-etiqueta');
 const estadoAcceso = document.getElementById('login-estado');
@@ -10,7 +11,7 @@ alternarContrasena.addEventListener('click', () => {
     const mostrar = contrasenaAcceso.type === 'password';
     const accion = mostrar ? 'Ocultar' : 'Mostrar';
     contrasenaAcceso.type = mostrar ? 'text' : 'password';
-    alternarContrasena.textContent = accion;
+    textoAlternarContrasena.textContent = accion;
     alternarContrasena.setAttribute('aria-label', accion + ' contraseña');
 });
 
