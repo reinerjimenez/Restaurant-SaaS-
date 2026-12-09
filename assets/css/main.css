@@ -335,7 +335,10 @@ p {
     top: 0 !important;
     left: 0 !important;
     bottom: 0 !important;
-    height: 100% !important;
+    height: auto;
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     z-index: 99999 !important;
     transform: translateX(-110%);
     transition: transform .28s cubic-bezier(.4, 0, .2, 1);
@@ -348,6 +351,18 @@ p {
 
   .layout-admin .sidebar.abierto {
     transform: translateX(0) !important;
+  }
+
+  .sidebar .sidebar-navigation {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .sidebar .sidebar-user-panel {
+    flex-shrink: 0;
   }
 
   .layout-admin .main-content {
@@ -405,6 +420,10 @@ p {
 .sidebar-logo img {
   height: 32px;
   width: auto;
+}
+
+.sidebar-navigation {
+  display: contents;
 }
 
 .sidebar-menu {
