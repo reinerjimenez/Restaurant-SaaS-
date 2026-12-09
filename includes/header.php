@@ -59,7 +59,10 @@ if (!empty($_SESSION['restaurante_id']) && $_SESSION['rol'] !== 'superadmin') {
     <meta name="theme-color" content="#1A1A2E">
     <meta name="description" content="MESORA — Sistema de gestión para restaurantes">
     <title><?= htmlspecialchars($pageTitle ?? 'MESORA') ?> | MESORA</title>
-    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/mesora_favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/rdv-favicon.png" type="image/png">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/rdv-favicon-transparent-16.png" type="image/png" sizes="16x16">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/rdv-favicon-transparent-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/rdv-favicon-transparent-48.png" type="image/png" sizes="48x48">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">

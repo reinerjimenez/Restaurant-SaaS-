@@ -44,7 +44,10 @@ $identificador = is_string($identificador) ? $identificador : '';
     <meta property="og:image:alt" content="MESORA, gestión inteligente para restaurantes">
     <meta name="twitter:card" content="summary_large_image">
     <title>Iniciar sesión | MESORA</title>
-    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/mesora_favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/rdv-favicon.png" type="image/png">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/rdv-favicon-transparent-16.png" type="image/png" sizes="16x16">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/rdv-favicon-transparent-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/assets/rdv-favicon-transparent-48.png" type="image/png" sizes="48x48">
     <meta name="theme-color" content="#011135">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
