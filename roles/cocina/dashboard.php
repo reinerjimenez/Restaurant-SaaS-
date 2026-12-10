@@ -101,7 +101,7 @@ body.cocina-fs-activo .main-content   {
 
 <!-- Audio de alerta -->
 <audio id="timbre-audio" preload="auto">
-    <source src="<?= BASE_URL ?>/assets/timbre.mp3" type="audio/mpeg">
+    <source src="<?= BASE_URL ?>/assets/timbre.mp3?v=<?= filemtime(__DIR__ . '/../../assets/timbre.mp3') ?>" type="audio/mpeg">
 </audio>
 
 <!-- Cocina Header personalizada -->

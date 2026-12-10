@@ -89,35 +89,43 @@ const Loading = {
 
 /* ── POLLING (tiempo real) ───────────────────────────────────── */
 function iniciarPolling(endpoint, callback, intervalo = 15000) {
-    // Ejecutar inmediatamente
-    fetch(endpoint)
-        .then(async r => {
-            if (!r.ok) throw new Error(`HTTP error ${r.status}`);
-            const text = await r.text();
-            try {
-                return JSON.parse(text);
-            } catch (e) {
-                console.error("NO JSON:", text);
-                throw new Error("Invalid JSON: " + text.substring(0,20));
-            }
-        })
-        .then(data => { if (data.success) callback(data.data); })
-        .catch(e => { console.warn(e); });
+    let temporizador;
+    let enCurso = false;
+    let actualizarAlVolver = false;
 
-    return setInterval(() => {
-        fetch(endpoint)
-            .then(async r => {
-                if (!r.ok) throw new Error(`HTTP error ${r.status}`);
-                const text = await r.text();
-                try {
-                    return JSON.parse(text);
-                } catch (e) {
-                    throw new Error("Invalid JSON: " + text.substring(0,20));
-                }
-            })
-            .then(data => { if (data.success) callback(data.data); })
-            .catch(e => { console.warn(e); });
-    }, intervalo);
+    async function consultar() {
+        if (document.hidden || enCurso) return;
+
+        const inicio = performance.now();
+        enCurso = true;
+        actualizarAlVolver = false;
+
+        try {
+            const respuesta = await fetch(endpoint);
+            if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+            const datos = await respuesta.json();
+            if (datos.success && !document.hidden && !actualizarAlVolver) callback(datos.data);
+        } catch (error) {
+            console.warn('No se pudo actualizar la pantalla:', error);
+        } finally {
+            enCurso = false;
+            if (!document.hidden) {
+                const espera = actualizarAlVolver ? 0 : Math.max(0, intervalo - (performance.now() - inicio));
+                temporizador = setTimeout(consultar, espera);
+            }
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        clearTimeout(temporizador);
+        if (document.hidden) return;
+
+        // Si hay una respuesta pendiente, actualizar una sola vez en cuanto termine.
+        actualizarAlVolver = enCurso;
+        consultar();
+    });
+
+    consultar();
 }
 
 /* ── OPCIONES SECUENCIALES ───────────────────────────────────── */

@@ -14,4 +14,4 @@ $ticketBase64 = strlen($ticketTermico) <= 6144 ? base64_encode($ticketTermico) :
     <i class="fa-solid fa-print" aria-hidden="true"></i> Imprimir desde el navegador
 </button>
 <p class="ticket-rawbt-estado" id="ticket-rawbt-estado" role="status"></p>
-<script defer src="<?= BASE_URL ?>/assets/js/comprobante_termico.js"></script>
+<script defer src="<?= BASE_URL ?>/assets/js/comprobante_termico.js?v=<?= filemtime(__DIR__ . '/../assets/js/comprobante_termico.js') ?>"></script>

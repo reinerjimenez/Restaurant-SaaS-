@@ -34,7 +34,7 @@ $pagos = json_decode($comp['pagos_json'] ?? '[]', true) ?: [];
 $itemsAgrupados = comprobante_agrupar_items($items);
 
 $pageTitle = 'Comprobante ' . htmlspecialchars($comp['numero_comprobante']);
-$extraCSS  = BASE_URL . '/assets/css/print.css';
+$extraCSS  = BASE_URL . '/assets/css/print.css?v=' . filemtime(__DIR__ . '/../../assets/css/print.css');
 require_once '../../includes/header.php';
 ?>
 
