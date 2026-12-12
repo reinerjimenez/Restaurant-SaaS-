@@ -10,6 +10,10 @@ Options -Indexes
     RewriteEngine On
     RewriteRule ^(?:\.git|docs|tests|scripts|database|graphify-out)(?:/|$) - [F,L,NC]
     RewriteRule (?:^|/)[^/]+\.md$ - [F,L,NC]
+
+    # Marcar CSS y JS versionados sin reescribir la URL.
+    RewriteCond %{QUERY_STRING} (^|&)v=[0-9]+(&|$)
+    RewriteRule \.(css|js)$ - [E=CACHE_LARGO:1]
 </IfModule>
 
 # Bloquear archivos ocultos de configuracion y control de versiones.
@@ -65,7 +69,7 @@ Options -Indexes
         Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
     <FilesMatch "\.(css|js)$">
-        Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{QUERY_STRING} =~ /(?:^|&)v=[0-9]+(?:&|$)/"
+        Header set Cache-Control "public, max-age=31536000, immutable" env=CACHE_LARGO
     </FilesMatch>
 </IfModule>
 

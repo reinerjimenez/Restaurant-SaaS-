@@ -65,4 +65,23 @@ if ($pedidos) {
     }
 }
 
+// Solo el panel que lo solicita recibe el estado de caja. El formato original sigue siendo una lista.
+if (($_GET['incluir_turno'] ?? '') === '1') {
+    if ($_SESSION['rol'] === 'cocina') {
+        // requireRole ya consultó el turno del restaurante en esta petición.
+        $turno_abierto = isset($_SESSION['_turno_cocina']);
+    } else {
+        $turno_abierto = null;
+        try {
+            $st_turno = $db->prepare('SELECT 1 FROM turnos WHERE restaurante_id = ? AND fin IS NULL LIMIT 1');
+            $st_turno->execute([$restauranteId]);
+            $turno_abierto = $st_turno->fetchColumn() !== false;
+        } catch (PDOException $error) {
+            // El panel puede seguir mostrando pedidos con el intervalo rápido.
+            error_log('No se pudo consultar el turno para el panel de cocina.');
+        }
+    }
+    jsonResponse(true, ['pedidos' => $pedidos, 'turno_abierto' => $turno_abierto], 'OK');
+}
+
 jsonResponse(true, $pedidos, 'OK');

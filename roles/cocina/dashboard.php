@@ -143,6 +143,9 @@ body.cocina-fs-activo .main-content   {
 
 <script>
 const RESTAURANTE_ID = <?= $restauranteId ?>;
+const COCINA_SONDEO_ACTIVO_MS = 5000;
+const COCINA_SONDEO_REPOSO_MS = 10000;
+const COCINA_UMBRAL_REPOSO_MS = 5 * 60 * 1000;
 
 let estadoPrevio = null;
 let audioActivado = false;
@@ -411,7 +414,7 @@ async function cambiarEstadoItem(btn, ids, estadoActual) {
             btn.disabled = false;
         } else {
             // Refrescar inmediatamente el panel completo
-            cargarPedidosAhora();
+            reactivarSondeoCocina();
         }
     } catch(e) {
         btn.disabled = false;
@@ -419,23 +422,72 @@ async function cambiarEstadoItem(btn, ids, estadoActual) {
 }
 
 let consultaEnCurso = false;
+let consultaPendiente = false;
+let sondeoFinalizado = false;
+let temporizadorSondeo = null;
+let ultimaConsulta = 0;
+let ultimaActividad = performance.now();
+let estadoPedidos = null;
+let turnoAbierto = false;
+
+function programarSondeoCocina(intervalo) {
+    clearTimeout(temporizadorSondeo);
+    temporizadorSondeo = setTimeout(cargarPedidosAhora, Math.max(0, ultimaConsulta + intervalo - performance.now()));
+}
+
+function reactivarSondeoCocina(inmediato = true) {
+    if (sondeoFinalizado) return;
+    ultimaActividad = performance.now();
+    if (inmediato) cargarPedidosAhora();
+    else if (temporizadorSondeo !== null) programarSondeoCocina(COCINA_SONDEO_ACTIVO_MS);
+}
+
 async function cargarPedidosAhora() {
-    if (consultaEnCurso) return;
+    if (sondeoFinalizado) return;
+    clearTimeout(temporizadorSondeo);
+    temporizadorSondeo = null;
+    if (consultaEnCurso) {
+        consultaPendiente = true;
+        return;
+    }
+
     consultaEnCurso = true;
+    ultimaConsulta = performance.now();
+    let intervalo = COCINA_SONDEO_ACTIVO_MS;
     try {
-        const r = await fetch(`${BASE_URL}/api/get_pedidos_activos.php`, {cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest'}});
-        if (r.status === 401) { window.location.href = `${BASE_URL}/index.php`; return; }
+        const r = await fetch(`${BASE_URL}/api/get_pedidos_activos.php?incluir_turno=1`, {cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest'}});
+        if (r.status === 401) {
+            sondeoFinalizado = true;
+            window.location.href = `${BASE_URL}/index.php`;
+            return;
+        }
         const j = await r.json();
         if (!r.ok || !j.success) throw new Error(j.message || 'No se pudo actualizar');
-        renderPedidos(j.data);
+
+        const pedidos = Array.isArray(j.data) ? j.data : j.data.pedidos;
+        if (!Array.isArray(pedidos)) throw new Error('Respuesta de cocina inválida');
+        const turnoConfirmado = j.data.turno_abierto === true;
+        // El tiempo transcurrido se actualiza aunque el pedido no haya cambiado.
+        const estadoActual = JSON.stringify(pedidos, (clave, valor) => clave === 'segundos_transcurridos' ? undefined : valor);
+        if (estadoActual !== estadoPedidos || turnoConfirmado !== turnoAbierto) ultimaActividad = performance.now();
+        estadoPedidos = estadoActual;
+        turnoAbierto = turnoConfirmado;
+        renderPedidos(pedidos);
+
+        if (turnoAbierto && pedidos.length === 0 && performance.now() - ultimaActividad >= COCINA_UMBRAL_REPOSO_MS) {
+            intervalo = COCINA_SONDEO_REPOSO_MS;
+        }
     } catch (e) {
         const badge = document.getElementById('cocina-conexion');
         badge.textContent = 'Sin conexión · reintentando';
         badge.style.color = '#ffd0a8';
         console.warn('Fallo al actualizar cocina:', e);
-    } finally { consultaEnCurso = false; }
+    } finally {
+        consultaEnCurso = false;
+        if (!sondeoFinalizado) programarSondeoCocina(consultaPendiente ? 0 : intervalo);
+        consultaPendiente = false;
+    }
 }
-setInterval(cargarPedidosAhora, 5000);
 document.addEventListener('DOMContentLoaded', cargarPedidosAhora);
 setInterval(() => { if (cocinaUltimoExito) renderizarMinutos(); }, 1000);
 function renderizarMinutos() {
@@ -448,8 +500,9 @@ function renderizarMinutos() {
         card.classList.toggle('urgente', min >= 20);
     });
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarPedidosAhora(); });
-window.addEventListener('online', cargarPedidosAhora);
+document.addEventListener('click', () => reactivarSondeoCocina(false), {capture: true});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reactivarSondeoCocina(); });
+window.addEventListener('online', () => reactivarSondeoCocina());
 
 /* ── Fullscreen API ── */
 function aplicarModoFS(activo) {
