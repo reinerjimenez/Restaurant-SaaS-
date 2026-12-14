@@ -94,7 +94,11 @@ if (!empty($_SESSION['restaurante_id']) && $_SESSION['rol'] !== 'superadmin') {
                     cabeceras.set('X-Contexto-Restaurante', contexto.token);
                 }
                 // Las API no redirigen: los tokens solo deben ir a la ruta validada.
-                return original_fetch(input, { ...opciones, headers: cabeceras, redirect: 'error' });
+                return original_fetch(input, { ...opciones, headers: cabeceras, redirect: 'error' })
+                    .then(respuesta => {
+                        if (respuesta.status === 401) window.location.replace(new URL('index.php?sesion=vencida', app));
+                        return respuesta;
+                    });
             };
         })();
     </script>

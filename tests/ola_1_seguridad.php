@@ -29,10 +29,28 @@ verificar_seguridad(verificar_contrasena_login(' acceso con espacios ', $hash_nu
 verificar_seguridad(!verificar_contrasena_login('acceso con espacios', $hash_nuevo), 'no recorta al crear la nueva contraseña');
 
 $ahora = 1_800_000_000;
-$sesion = ['usuario_id' => 9, '_inicio_sesion' => $ahora - 3600, '_actividad_sesion' => $ahora - 50];
+$sesion = ['usuario_id' => 9, '_inicio_sesion' => $ahora - SESION_DURACION + 1, '_actividad_sesion' => $ahora - 50];
 verificar_seguridad(!sesion_expirada($sesion, $ahora), 'sesión activa');
-verificar_seguridad(sesion_expirada(array_replace($sesion, ['_actividad_sesion' => $ahora - SESION_INACTIVIDAD]), $ahora), 'expiración por inactividad');
-verificar_seguridad(sesion_expirada(array_replace($sesion, ['_inicio_sesion' => $ahora - SESION_DURACION]), $ahora), 'expiración absoluta aunque haya actividad');
+foreach (['admin', 'encargado', 'superadmin', 'desconocido'] as $rol) {
+    $privilegiada = array_replace($sesion, ['rol' => $rol]);
+    verificar_seguridad(!sesion_expirada(array_replace($privilegiada, ['_actividad_sesion' => $ahora - 1799]), $ahora), "$rol antes de 30 min");
+    verificar_seguridad(sesion_expirada(array_replace($privilegiada, ['_actividad_sesion' => $ahora - 1800]), $ahora), "$rol vence a 30 min");
+    verificar_seguridad(sesion_expirada(array_replace($privilegiada, ['_inicio_sesion' => $ahora - SESION_DURACION]), $ahora), "$rol vence a las 12 h");
+    verificar_seguridad(parametros_cookie_sesion('', [], $rol)['lifetime'] === 0, "$rol cookie de sesión");
+}
+$atencion = array_replace($sesion, ['rol' => 'atencion']);
+verificar_seguridad(!sesion_expirada(array_replace($atencion, ['_actividad_sesion' => $ahora - 21599]), $ahora), 'atención antes de 6 h');
+verificar_seguridad(sesion_expirada(array_replace($atencion, ['_actividad_sesion' => $ahora - 21600]), $ahora), 'atención vence a las 6 h');
+verificar_seguridad(sesion_expirada(array_replace($atencion, ['_inicio_sesion' => $ahora - SESION_DURACION]), $ahora), 'atención vence a las 12 h');
+$cocina = array_replace($sesion, ['rol' => 'cocina', '_actividad_sesion' => $ahora - 3600]);
+verificar_seguridad(sesion_expirada($cocina, $ahora), 'cocina sin turno conserva su límite');
+$cocina['_turno_cocina'] = 4;
+$cocina['_inicio_sesion'] = $ahora - SESION_DURACION - 1;
+verificar_seguridad(!sesion_expirada($cocina, $ahora), 'cocina con turno exenta de los límites del servidor');
+verificar_seguridad(sesion_expirada(array_replace($cocina, ['_actividad_sesion' => $ahora + 1]), $ahora), 'cocina rechaza marcas futuras incluso con turno');
+foreach (['atencion', 'cocina'] as $rol) {
+    verificar_seguridad(parametros_cookie_sesion('', ['HTTPS' => 'on'], $rol)['lifetime'] === SESION_DURACION, "$rol cookie de 12 h");
+}
 verificar_seguridad(sesion_expirada(['usuario_id' => 9], $ahora), 'sesión antigua requiere autenticación');
 verificar_seguridad(!sesion_expirada([], $ahora), 'visitante puede recibir un formulario');
 $cookie_https = parametros_cookie_sesion('/MESORA', ['HTTPS' => 'on']);

@@ -155,23 +155,23 @@ function campos_contexto_restaurante(): string {
         . '<input type="hidden" name="contexto_restaurante" value="' . $token . '">';
 }
 
+function terminar_sesion_con_aviso(string $motivo): never {
+    destruir_sesion();
+    if (es_peticion_ajax()) {
+        http_response_code(401);
+        jsonResponse(false, null, $motivo);
+    }
+    header('Location: ' . BASE_URL . '/index.php?sesion=vencida', true, 303);
+    exit;
+}
+
 /**
  * Conserva la revocación de la Ola 0 y comprueba el contexto antes de operar.
  */
 function requireRole(array $roles_permitidos): void {
     $es_ajax = es_peticion_ajax();
-    $terminar_sesion = static function (string $motivo) use ($es_ajax): never {
-        destruir_sesion();
-        if ($es_ajax) {
-            http_response_code(401);
-            jsonResponse(false, null, $motivo);
-        }
-        header('Location: ' . BASE_URL . '/index.php');
-        exit;
-    };
-
     if (!isset($_SESSION['usuario_id']) || sesion_expirada($_SESSION, time())) {
-        $terminar_sesion('Inicia sesión para continuar.');
+        terminar_sesion_con_aviso(SESION_MENSAJE_VENCIDA);
     }
     $rol = $_SESSION['rol'] ?? '';
     if (!in_array($rol, $roles_permitidos, true)) {
@@ -198,7 +198,7 @@ function requireRole(array $roles_permitidos): void {
             || (int)$fila['session_version'] !== (int)($_SESSION['session_version'] ?? 0)
             || ($rol !== 'superadmin' && (!$fila['restaurante_activo']
                 || (int)$fila['restaurante_id'] !== (int)($_SESSION['restaurante_id'] ?? 0)))) {
-            $terminar_sesion('La sesión ya no es válida. Vuelve a iniciar sesión.');
+            terminar_sesion_con_aviso('La sesión ya no es válida. Vuelve a iniciar sesión.');
         }
     } catch (Throwable $e) {
         error_log('No se pudo revalidar la sesión.');
@@ -260,11 +260,11 @@ function requireRole(array $roles_permitidos): void {
             if ($turnoActual !== false) {
                 $turnoActual = (int)$turnoActual;
                 if (isset($_SESSION['_turno_cocina']) && (int)$_SESSION['_turno_cocina'] !== $turnoActual) {
-                    $terminar_sesion('El turno de caja terminó. Inicia sesión para continuar en cocina.');
+                    terminar_sesion_con_aviso('El turno de caja terminó. Inicia sesión para continuar en cocina.');
                 }
                 $_SESSION['_turno_cocina'] = $turnoActual;
             } elseif (isset($_SESSION['_turno_cocina'])) {
-                $terminar_sesion('El turno de caja terminó. Inicia sesión cuando se abra el siguiente turno.');
+                terminar_sesion_con_aviso('El turno de caja terminó. Inicia sesión cuando se abra el siguiente turno.');
             }
         } catch (Throwable $e) {
             error_log('No se pudo verificar el turno de cocina.');
@@ -302,9 +302,8 @@ function verifyCsrfProtection(): void {
 }
 
 iniciar_sesion();
-if (sesion_expirada($_SESSION, time())) {
-    destruir_sesion();
-    iniciar_sesion();
+if (sesion_expirada($_SESSION, time()) || (es_peticion_api() && !isset($_SESSION['usuario_id']))) {
+    terminar_sesion_con_aviso(SESION_MENSAJE_VENCIDA);
 }
 getCsrfToken();
 verifyCsrfProtection();

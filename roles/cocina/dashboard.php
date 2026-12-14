@@ -458,7 +458,6 @@ async function cargarPedidosAhora() {
         const r = await fetch(`${BASE_URL}/api/get_pedidos_activos.php?incluir_turno=1`, {cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest'}});
         if (r.status === 401) {
             sondeoFinalizado = true;
-            window.location.href = `${BASE_URL}/index.php`;
             return;
         }
         const j = await r.json();

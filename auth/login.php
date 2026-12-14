@@ -35,7 +35,7 @@ try {
     $usuario = $resultado['usuario'];
     if (!$usuario) $rechazar_login($resultado['espera']);
 
-    if (!session_regenerate_id(true)) {
+    if (!regenerar_sesion_autenticada($usuario['rol'])) {
         destruir_sesion();
         iniciar_sesion();
         $rechazar_login();

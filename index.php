@@ -19,7 +19,7 @@ if (isset($_SESSION['usuario_id'])) {
     exit;
 }
 
-$error = $_SESSION['login_error'] ?? '';
+$error = $_SESSION['login_error'] ?? (($_GET['sesion'] ?? '') === 'vencida' ? SESION_MENSAJE_VENCIDA : '');
 unset($_SESSION['login_error']);
 $csrfToken = getCsrfToken();
 $identificador = $_POST['email'] ?? '';

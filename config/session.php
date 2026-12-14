@@ -1,13 +1,21 @@
 <?php
 
-const SESION_INACTIVIDAD = 30 * 60;
 const SESION_DURACION = 12 * 60 * 60;
+const SESION_POLITICAS = [
+    'atencion' => ['cookie' => SESION_DURACION, 'inactividad' => 6 * 60 * 60],
+    'cocina' => ['cookie' => SESION_DURACION, 'inactividad' => 30 * 60, 'salvo_turno' => true],
+    'admin' => ['cookie' => 0, 'inactividad' => 30 * 60],
+    'encargado' => ['cookie' => 0, 'inactividad' => 30 * 60],
+    'superadmin' => ['cookie' => 0, 'inactividad' => 30 * 60],
+    'predeterminada' => ['cookie' => 0, 'inactividad' => 30 * 60],
+];
+const SESION_MENSAJE_VENCIDA = 'Tu sesión venció. Vuelve a iniciar sesión para continuar.';
 
-function parametros_cookie_sesion(string $base_url, array $servidor): array {
+function parametros_cookie_sesion(string $base_url, array $servidor, string $rol = ''): array {
     $ruta = rtrim((string)parse_url($base_url, PHP_URL_PATH), '/') . '/';
     $https = strtolower((string)($servidor['HTTPS'] ?? ''));
     return [
-        'lifetime' => 0,
+        'lifetime' => (SESION_POLITICAS[$rol] ?? SESION_POLITICAS['predeterminada'])['cookie'],
         'path' => $ruta,
         'domain' => '',
         'secure' => in_array($https, ['on', '1'], true) || (string)($servidor['SERVER_PORT'] ?? '') === '443',
@@ -20,9 +28,13 @@ function sesion_expirada(array $sesion, int $ahora): bool {
     if (!isset($sesion['usuario_id'])) return false;
     $inicio = (int)($sesion['_inicio_sesion'] ?? 0);
     $actividad = (int)($sesion['_actividad_sesion'] ?? 0);
-    return $inicio <= 0 || $actividad < $inicio || $inicio > $ahora || $actividad > $ahora
-        || ((($sesion['rol'] ?? '') !== 'cocina' || empty($sesion['_turno_cocina'])) && $ahora - $inicio >= SESION_DURACION)
-        || $ahora - $actividad >= SESION_INACTIVIDAD;
+    if ($inicio <= 0 || $actividad < $inicio || $inicio > $ahora || $actividad > $ahora) return true;
+
+    $politica = SESION_POLITICAS[$sesion['rol'] ?? ''] ?? SESION_POLITICAS['predeterminada'];
+    // requireRole comprueba en cada petición que este turno siga abierto y pertenezca al restaurante.
+    if (!empty($politica['salvo_turno']) && !empty($sesion['_turno_cocina'])) return false;
+
+    return $ahora - $inicio >= SESION_DURACION || $ahora - $actividad >= $politica['inactividad'];
 }
 
 function iniciar_sesion(): void {
@@ -38,6 +50,15 @@ function iniciar_sesion(): void {
         http_response_code(503);
         jsonResponse(false, null, 'No se pudo iniciar la sesión. Intenta nuevamente.');
     }
+}
+
+function regenerar_sesion_autenticada(string $rol): bool {
+    $opciones = parametros_cookie_sesion(BASE_URL, $_SERVER, $rol);
+    if ($opciones['lifetime'] > 0) {
+        // PHP requiere aplicar la política antes de abrir la sesión que emitirá la nueva cookie.
+        if (!session_write_close() || !session_set_cookie_params($opciones) || !session_start()) return false;
+    }
+    return session_regenerate_id(true);
 }
 
 function destruir_sesion(): void {

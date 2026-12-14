@@ -92,9 +92,10 @@ function iniciarPolling(endpoint, callback, intervalo = 15000) {
     let temporizador;
     let enCurso = false;
     let actualizarAlVolver = false;
+    let sesionVencida = false;
 
     async function consultar() {
-        if (document.hidden || enCurso) return;
+        if (document.hidden || enCurso || sesionVencida) return;
 
         const inicio = performance.now();
         enCurso = true;
@@ -102,6 +103,10 @@ function iniciarPolling(endpoint, callback, intervalo = 15000) {
 
         try {
             const respuesta = await fetch(endpoint);
+            if (respuesta.status === 401) {
+                sesionVencida = true;
+                return;
+            }
             if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
             const datos = await respuesta.json();
             if (datos.success && !document.hidden && !actualizarAlVolver) callback(datos.data);
@@ -109,7 +114,7 @@ function iniciarPolling(endpoint, callback, intervalo = 15000) {
             console.warn('No se pudo actualizar la pantalla:', error);
         } finally {
             enCurso = false;
-            if (!document.hidden) {
+            if (!document.hidden && !sesionVencida) {
                 const espera = actualizarAlVolver ? 0 : Math.max(0, intervalo - (performance.now() - inicio));
                 temporizador = setTimeout(consultar, espera);
             }
