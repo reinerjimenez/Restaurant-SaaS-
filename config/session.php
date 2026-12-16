@@ -3,7 +3,7 @@
 const SESION_DURACION = 12 * 60 * 60;
 const SESION_POLITICAS = [
     'atencion' => ['cookie' => SESION_DURACION, 'inactividad' => 6 * 60 * 60],
-    'cocina' => ['cookie' => SESION_DURACION, 'inactividad' => 30 * 60, 'salvo_turno' => true],
+    'cocina' => ['cookie' => SESION_DURACION, 'inactividad' => 30 * 60, 'salvo_turno' => true, 'renovacion' => 60 * 60],
     'admin' => ['cookie' => 0, 'inactividad' => 30 * 60],
     'encargado' => ['cookie' => 0, 'inactividad' => 30 * 60],
     'superadmin' => ['cookie' => 0, 'inactividad' => 30 * 60],
@@ -59,6 +59,21 @@ function regenerar_sesion_autenticada(string $rol): bool {
         if (!session_write_close() || !session_set_cookie_params($opciones) || !session_start()) return false;
     }
     return session_regenerate_id(true);
+}
+
+// Invocar después de validar el turno de cocina contra la base de datos.
+function renovar_cookie_cocina(int $ahora): void {
+    $ultima_emision = (int)($_SESSION['_cookie_cocina_emitida'] ?? $_SESSION['_inicio_sesion']);
+    if ($ahora - $ultima_emision < SESION_POLITICAS['cocina']['renovacion']) return;
+
+    $opciones = parametros_cookie_sesion(BASE_URL, $_SERVER, 'cocina');
+    $opciones['expires'] = $ahora + $opciones['lifetime'];
+    unset($opciones['lifetime']);
+    if (headers_sent() || !setcookie(session_name(), session_id(), $opciones)) {
+        error_log('No se pudo renovar la cookie de sesión de cocina.');
+        return;
+    }
+    $_SESSION['_cookie_cocina_emitida'] = $ahora;
 }
 
 function destruir_sesion(): void {

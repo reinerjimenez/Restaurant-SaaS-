@@ -263,6 +263,7 @@ function requireRole(array $roles_permitidos): void {
                     terminar_sesion_con_aviso('El turno de caja terminó. Inicia sesión para continuar en cocina.');
                 }
                 $_SESSION['_turno_cocina'] = $turnoActual;
+                renovar_cookie_cocina($ahora);
             } elseif (isset($_SESSION['_turno_cocina'])) {
                 terminar_sesion_con_aviso('El turno de caja terminó. Inicia sesión cuando se abra el siguiente turno.');
             }
